@@ -12,7 +12,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "seed:admin": "tsx src/scripts/seedAdmin.ts",
-    "migrate:task-ranks": "tsx src/scripts/backfillTaskRanks.ts"
+    "migrate:task-ranks": "tsx src/scripts/backfillTaskRanks.ts",
+    "seed:demo": "tsx src/scripts/seedDemo.ts",
+    "seed:demo:reset": "tsx src/scripts/seedDemo.ts --reset"
   },
   "keywords": [],
   "author": "",
