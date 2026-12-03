@@ -1,10 +1,10 @@
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Link, Outlet } from "react-router";
+import { Link, Outlet, useLocation } from "react-router";
 import { Can } from "../../components/auth/Can";
 import { APP_NAME, LogoMark } from "../../components/Logo";
 import { Button } from "../../components/ui/Button";
 import { Icon } from "../../components/ui/Icon";
-import { Spinner } from "../../components/ui/Spinner";
+import { Skeleton } from "../../components/ui/Skeleton";
 import { ROLES } from "../../constants/auth.constant";
 import { ROUTES } from "../../constants/route.constant";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
@@ -16,6 +16,36 @@ import { UserMenu } from "./UserMenu";
 const SIDEBAR_ID = "app-sidebar";
 const COLLAPSED_KEY = "taskflow.sidebarCollapsed";
 const MOBILE_QUERY = "(max-width: 768px)";
+
+const prefersReducedMotion = () =>
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Fades the page in on navigation without remounting it (keying the subtree
+// would throw away page state). Web Animations leave no style behind.
+function useRouteTransition() {
+  const { pathname } = useLocation();
+  const ref = useRef<HTMLDivElement>(null);
+  const firstRender = useRef(true);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    const el = ref.current;
+    if (!el || typeof el.animate !== "function" || prefersReducedMotion()) return;
+    el.animate(
+      [
+        { opacity: 0, transform: "translateY(8px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+  }, [pathname]);
+
+  return ref;
+}
 
 const readCollapsed = () => {
   try {
@@ -32,6 +62,7 @@ export default function AppLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const sidebarRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const routeViewRef = useRouteTransition();
 
   const sidebarVisible = isMobile ? drawerOpen : !collapsed;
 
@@ -127,11 +158,18 @@ export default function AppLayout() {
         )}
 
         <main id="main-content" className={styles.main} tabIndex={-1}>
-          <div className={styles.mainInner}>
+          <div className={styles.mainInner} ref={routeViewRef}>
             <Suspense
               fallback={
-                <div className={styles.fallback}>
-                  <Spinner size="lg" label="Loading…" />
+                <div className={styles.fallback} role="status" aria-busy="true">
+                  <span className="visually-hidden">Loading…</span>
+                  <Skeleton width="40%" height={28} />
+                  <Skeleton width="65%" />
+                  <div className={styles.fallbackGrid}>
+                    <Skeleton shape="block" height={120} />
+                    <Skeleton shape="block" height={120} />
+                    <Skeleton shape="block" height={120} />
+                  </div>
                 </div>
               }
             >

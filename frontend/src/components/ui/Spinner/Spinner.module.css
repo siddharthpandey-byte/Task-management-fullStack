@@ -1,10 +1,10 @@
 .spinner {
   display: inline-block;
   flex-shrink: 0;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
+  border: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
   border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+  animation: spin 0.7s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite;
 }
 
 .sm {
@@ -22,6 +22,8 @@
   height: 32px;
   border-width: 3px;
   color: var(--color-primary);
+  border-top-color: var(--color-brand-from);
+  border-right-color: var(--color-brand-to);
 }
 
 .fullPage {

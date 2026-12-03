@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { getErrorMessage } from "../../api/api.helper";
 import { taskService } from "../../api/services/task.service";
@@ -22,7 +22,7 @@ import { ErrorState } from "../../components/ui/ErrorState";
 import { Icon } from "../../components/ui/Icon";
 import { Lozenge } from "../../components/ui/Lozenge";
 import { Select } from "../../components/ui/Select";
-import { Spinner } from "../../components/ui/Spinner";
+import { Skeleton } from "../../components/ui/Skeleton";
 import { TextArea } from "../../components/ui/TextArea";
 import { TextField } from "../../components/ui/TextField";
 import { UserPicker } from "../../components/ui/UserPicker";
@@ -42,11 +42,36 @@ import { useProject } from "../../hooks/useProjects";
 import { useTask } from "../../hooks/useTasks";
 import type { Task, UpdateTaskInput } from "../../types/task.types";
 import { formatHours } from "../../utils/breakdown.helper";
-import { formatDateTime, toDayString } from "../../utils/task.helper";
+import { dueState, formatDateTime, toDayString } from "../../utils/task.helper";
 import styles from "./TaskDetail.module.css";
+
+// how long a field glows after it saves
+const SAVED_FLASH_MS = 1200;
 
 const options = <T extends string>(values: readonly T[], labels: Record<T, string>) =>
   values.map((value) => ({ value, label: labels[value] }));
+
+function TaskDetailSkeleton() {
+  return (
+    <div className={styles.page} role="status" aria-busy="true">
+      <span className="visually-hidden">Loading task…</span>
+      <div className={styles.hero}>
+        <Skeleton width={260} height={14} />
+        <Skeleton width="70%" height={30} style={{ marginTop: 14 }} />
+      </div>
+      <div className={styles.grid}>
+        <div className={styles.main}>
+          <Skeleton shape="block" height={180} />
+          <Skeleton shape="block" height={120} />
+        </div>
+        <div className={styles.side}>
+          <Skeleton width={180} height={36} />
+          <Skeleton shape="block" height={320} />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function TaskDetailPage() {
   const { taskKey = "" } = useParams();
@@ -80,9 +105,7 @@ export default function TaskDetailPage() {
         </Alert>
       </div>
     ) : (
-      <div className={styles.loading}>
-        <Spinner size="lg" label="Loading task…" />
-      </div>
+      <TaskDetailSkeleton />
     );
   }
 
@@ -96,6 +119,11 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
   const [saveError, setSaveError] = useState("");
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  // the field that just saved, so it can glow briefly as confirmation
+  const [savedField, setSavedField] = useState<keyof UpdateTaskInput | null>(null);
+  const flashTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(flashTimer.current), []);
 
   const { canEdit, canDelete } = task.permissions;
   const archived = task.project.status === "archived";
@@ -106,6 +134,10 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
     setSaveError("");
     try {
       onChange(await taskService.update(task.key, input));
+      const field = Object.keys(input)[0] as keyof UpdateTaskInput | undefined;
+      clearTimeout(flashTimer.current);
+      setSavedField(field ?? null);
+      flashTimer.current = setTimeout(() => setSavedField(null), SAVED_FLASH_MS);
       return true;
     } catch (err) {
       setSaveError(getErrorMessage(err));
@@ -121,27 +153,40 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
   if (canDelete)
     menu.push({ label: "Delete", icon: "trash", danger: true, onSelect: () => setDeleting(true) });
 
+  const flash = (...fields: (keyof UpdateTaskInput)[]) =>
+    savedField && fields.includes(savedField) ? styles.saved : "";
+
   return (
     <div className={styles.page}>
       <title>{`[${task.key}] ${task.title} · ${APP_NAME}`}</title>
 
-      <nav aria-label="Breadcrumb">
-        <ol className={styles.crumbs}>
-          <li>
-            <Link to={ROUTES.PROJECTS}>Projects</Link>
-          </li>
-          <li>
-            <Link to={projectTasksPath(task.project.key)} className={styles.crumbProject}>
-              <ProjectTile projectKey={task.project.key} />
-              {task.project.name}
-            </Link>
-          </li>
-          <li className={styles.crumbKey}>
-            <TaskTypeIcon type={task.type} />
-            <span aria-current="page">{task.key}</span>
-          </li>
-        </ol>
-      </nav>
+      <header className={styles.hero} data-status={task.status}>
+        <nav aria-label="Breadcrumb">
+          <ol className={styles.crumbs}>
+            <li>
+              <Link to={ROUTES.PROJECTS}>Projects</Link>
+            </li>
+            <li>
+              <Link to={projectTasksPath(task.project.key)} className={styles.crumbProject}>
+                <ProjectTile projectKey={task.project.key} />
+                {task.project.name}
+              </Link>
+            </li>
+            <li className={styles.crumbKey}>
+              <TaskTypeIcon type={task.type} />
+              <span aria-current="page">{task.key}</span>
+            </li>
+          </ol>
+        </nav>
+        <div className={flash("title")}>
+          <InlineTitle task={task} canEdit={canEdit} onSave={(title) => save({ title })} />
+        </div>
+        <div className={styles.heroMeta}>
+          <StatusLozenge status={task.status} />
+          <PriorityIcon priority={task.priority} withLabel />
+          {task.assignee && <PersonValue person={task.assignee} empty="" />}
+        </div>
+      </header>
 
       {archived && (
         <Alert variant="info">This task belongs to an archived project and is read-only.</Alert>
@@ -152,22 +197,25 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
       {saveError && <Alert variant="error">{saveError}</Alert>}
 
       <div className={styles.grid}>
-        <main className={styles.main}>
-          <InlineTitle task={task} canEdit={canEdit} onSave={(title) => save({ title })} />
-          <InlineDescription
-            task={task}
-            canEdit={canEdit}
-            onSave={(description) => save({ description })}
-          />
-          <InlineCriteria
-            task={task}
-            canEdit={canEdit}
-            onSave={(acceptanceCriteria) => save({ acceptanceCriteria })}
-          />
-        </main>
+        <div className={styles.main}>
+          <div className={`${styles.card} ${flash("description")}`}>
+            <InlineDescription
+              task={task}
+              canEdit={canEdit}
+              onSave={(description) => save({ description })}
+            />
+          </div>
+          <div className={`${styles.card} ${flash("acceptanceCriteria")}`}>
+            <InlineCriteria
+              task={task}
+              canEdit={canEdit}
+              onSave={(acceptanceCriteria) => save({ acceptanceCriteria })}
+            />
+          </div>
+        </div>
 
         <aside className={styles.side} aria-label="Task details">
-          <div className={styles.sideTop}>
+          <div className={`${styles.sideTop} ${flash("status")}`} data-status={task.status}>
             {canEdit ? (
               <Select
                 label="Status"
@@ -185,9 +233,12 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
           </div>
 
           <section className={styles.details}>
-            <h2 className={styles.detailsTitle}>Details</h2>
+            <h2 className={styles.detailsTitle}>
+              <Icon name="info" size={16} />
+              Details
+            </h2>
 
-            <DetailRow label="Assignee">
+            <DetailRow label="Assignee" flash={flash("assigneeId")}>
               {canEdit ? (
                 <UserPicker
                   label="Assignee"
@@ -205,7 +256,7 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
               <PersonValue person={task.reporter} empty="—" />
             </DetailRow>
 
-            <DetailRow label="Priority">
+            <DetailRow label="Priority" flash={flash("priority")}>
               {canEdit ? (
                 <Select
                   label="Priority"
@@ -220,7 +271,7 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
               )}
             </DetailRow>
 
-            <DetailRow label="Work type">
+            <DetailRow label="Work type" flash={flash("type")}>
               {canEdit ? (
                 <Select
                   label="Work type"
@@ -237,7 +288,7 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
               )}
             </DetailRow>
 
-            <DetailRow label="Due date">
+            <DetailRow label="Due date" flash={flash("dueDate")}>
               {canEdit ? (
                 <DueDateField
                   key={task.dueDate ?? "none"}
@@ -250,7 +301,7 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
               )}
             </DetailRow>
 
-            <DetailRow label="Estimate">
+            <DetailRow label="Estimate" flash={flash("estimateHours")}>
               {canEdit ? (
                 <EstimateField
                   key={task.estimateHours ?? "none"}
@@ -265,7 +316,7 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
               )}
             </DetailRow>
 
-            <DetailRow label="Labels">
+            <DetailRow label="Labels" flash={flash("labels")}>
               {canEdit ? (
                 <LabelInput
                   label="Labels"
@@ -284,7 +335,7 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
             </DetailRow>
           </section>
 
-          <dl className={styles.dates}>
+          <dl className={styles.dates} aria-label="Timeline">
             <div>
               <dt>Created</dt>
               <dd>{formatDateTime(task.createdAt)}</dd>
@@ -336,9 +387,17 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
   );
 }
 
-function DetailRow({ label, children }: { label: string; children: ReactNode }) {
+function DetailRow({
+  label,
+  flash = "",
+  children,
+}: {
+  label: string;
+  flash?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className={styles.row}>
+    <div className={`${styles.row} ${flash}`}>
       <span className={styles.rowLabel} aria-hidden="true">
         {label}
       </span>
@@ -371,8 +430,9 @@ function DueDateField({
   const commit = () => {
     if (value !== initial) onSave(value || null);
   };
+  const state = dueState(task);
   return (
-    <div className={styles.dueField}>
+    <div className={styles.dueField} data-due={state ?? undefined}>
       <TextField
         label="Due date"
         type="date"
@@ -389,6 +449,9 @@ function DueDateField({
         <button type="button" className={styles.inlineLink} onClick={() => onSave(null)}>
           Clear
         </button>
+      )}
+      {(state === "overdue" || state === "today") && (
+        <span className={styles.dueChip}>{state === "overdue" ? "Overdue" : "Due today"}</span>
       )}
     </div>
   );
@@ -474,7 +537,12 @@ function InlineDescription({
   if (draft === null) {
     return (
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Description</h2>
+        <h2 className={styles.sectionTitle}>
+          <span className={styles.sectionIcon} aria-hidden="true">
+            <Icon name="backlog" size={14} />
+          </span>
+          Description
+        </h2>
         {canEdit ? (
           <button
             type="button"
@@ -601,7 +669,13 @@ function InlineCriteria({
     return (
       <section className={styles.section}>
         <div className={styles.sectionHeader}>
-          <h2 className={styles.sectionTitle}>Acceptance criteria</h2>
+          <h2 className={styles.sectionTitle}>
+            <span className={styles.sectionIcon} aria-hidden="true">
+              <Icon name="checkCircle" size={14} />
+            </span>
+            Acceptance criteria
+            {criteria.length > 0 && <span className={styles.count}>{criteria.length}</span>}
+          </h2>
           {canEdit && (
             <button
               type="button"
@@ -615,7 +689,12 @@ function InlineCriteria({
         {criteria.length > 0 ? (
           <ul className={styles.criteria}>
             {criteria.map((item, i) => (
-              <li key={i}>{item}</li>
+              <li key={i} className={styles.criterion}>
+                <span className={styles.criterionIcon} aria-hidden="true">
+                  <Icon name="check" size={12} />
+                </span>
+                <span>{item}</span>
+              </li>
             ))}
           </ul>
         ) : (

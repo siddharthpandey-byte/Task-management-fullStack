@@ -476,19 +476,12 @@
   width: 70%;
   background: var(--color-neutral-button-hover);
   border-radius: 6px;
-  animation: pulse 1.2s ease-in-out infinite;
 }
 
 .skeletonValue {
   width: 32px;
   height: 22px;
   margin: 2px 0;
-}
-
-@keyframes pulse {
-  50% {
-    opacity: 0.45;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -611,4 +604,200 @@
     flex-direction: row;
     align-items: center;
   }
+}
+
+/* ---------- motion & depth ---------- */
+.stat {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  animation: var(--anim-fade-up) 0.45s var(--ease-out) backwards;
+  transition:
+    border-color var(--dur) ease,
+    box-shadow var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-spring);
+}
+
+.stat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--gradient-sheen);
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  pointer-events: none;
+  transition: background-position 0.9s var(--ease-out);
+}
+
+.stat:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-3px);
+  text-decoration: none;
+}
+
+.stat:hover::after {
+  background-position: -50% 0;
+}
+
+.stat:nth-child(2) {
+  animation-delay: 60ms;
+}
+.stat:nth-child(3) {
+  animation-delay: 120ms;
+}
+.stat:nth-child(4) {
+  animation-delay: 180ms;
+}
+.stat:nth-child(n + 5) {
+  animation-delay: 240ms;
+}
+
+.statIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  transition: transform 0.4s var(--ease-spring);
+}
+
+.stat:hover .statIcon {
+  transform: rotate(-8deg) scale(1.1);
+}
+
+.toneBlue {
+  color: #fff;
+  background: linear-gradient(135deg, #1d7afc, #0c66e4);
+  box-shadow: 0 6px 14px -6px rgb(12 102 228 / 0.6);
+}
+
+.tonePurple {
+  color: #fff;
+  background: linear-gradient(135deg, #9f8fef, #6e5dc6);
+  box-shadow: 0 6px 14px -6px rgb(110 93 198 / 0.6);
+}
+
+.toneRed {
+  color: #fff;
+  background: linear-gradient(135deg, #f87168, #c9372c);
+  box-shadow: 0 6px 14px -6px rgb(201 55 44 / 0.6);
+}
+
+.toneGreen {
+  color: #fff;
+  background: linear-gradient(135deg, #4bce97, #1f845a);
+  box-shadow: 0 6px 14px -6px rgb(31 132 90 / 0.6);
+}
+
+.statValue {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  animation: var(--anim-bounce-in) 0.6s var(--ease-out) 0.2s backwards;
+}
+
+.row {
+  position: relative;
+  transition: background-color var(--dur) ease;
+  animation: var(--anim-fade-up) 0.4s var(--ease-out) backwards;
+}
+
+.row::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--gradient-brand);
+  transform: scaleY(0);
+  transition: transform var(--dur) var(--ease-spring);
+}
+
+.row:hover::before {
+  transform: scaleY(1);
+}
+
+.row:nth-child(2) {
+  animation-delay: 130ms;
+}
+.row:nth-child(3) {
+  animation-delay: 160ms;
+}
+.row:nth-child(4) {
+  animation-delay: 190ms;
+}
+.row:nth-child(5) {
+  animation-delay: 220ms;
+}
+.row:nth-child(6) {
+  animation-delay: 250ms;
+}
+.row:nth-child(7) {
+  animation-delay: 280ms;
+}
+.row:nth-child(8) {
+  animation-delay: 310ms;
+}
+.row:nth-child(9) {
+  animation-delay: 340ms;
+}
+.row:nth-child(10) {
+  animation-delay: 370ms;
+}
+.row:nth-child(n + 11) {
+  animation-delay: 400ms;
+}
+
+.card {
+  border-radius: var(--radius);
+  animation: var(--anim-fade-up) 0.4s var(--ease-out) backwards;
+  transition:
+    background-color var(--dur) ease,
+    box-shadow var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-spring);
+}
+
+.card:hover {
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+li:nth-child(2) > .card {
+  animation-delay: 160ms;
+}
+li:nth-child(3) > .card {
+  animation-delay: 200ms;
+}
+li:nth-child(4) > .card {
+  animation-delay: 240ms;
+}
+li:nth-child(5) > .card {
+  animation-delay: 280ms;
+}
+li:nth-child(6) > .card {
+  animation-delay: 320ms;
+}
+li:nth-child(n + 7) > .card {
+  animation-delay: 360ms;
+}
+
+.column {
+  border-radius: var(--radius-lg);
+}
+
+.skeleton,
+.skeletonValue {
+  background: linear-gradient(
+    90deg,
+    var(--skeleton-base) 25%,
+    var(--skeleton-shine) 50%,
+    var(--skeleton-base) 75%
+  );
+  background-size: 300% 100%;
+  animation: var(--anim-shimmer) 1.6s ease-in-out infinite;
 }

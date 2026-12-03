@@ -9,6 +9,14 @@
   border: none;
   border-radius: var(--radius-sm);
   cursor: pointer;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    transform var(--dur) var(--ease-spring);
+}
+
+.trigger:active {
+  transform: scale(0.92);
 }
 
 .trigger:hover,
@@ -26,11 +34,16 @@
   display: flex;
   flex-direction: column;
   min-width: 200px;
-  padding: 4px 0;
+  padding: 6px;
   overflow-y: auto;
-  background: var(--color-surface-overlay);
-  border-radius: var(--radius-sm);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
   box-shadow: var(--shadow-lg);
+  transform-origin: top right;
+  animation: var(--anim-scale-in) 0.18s var(--ease-out);
 }
 
 .item {
@@ -45,13 +58,18 @@
   background: transparent;
   border: none;
   border-left: 2px solid transparent;
+  border-radius: var(--radius-sm);
   cursor: pointer;
+  transition:
+    background-color var(--dur-fast) ease,
+    padding-left var(--dur) var(--ease-out);
 }
 
 .item:hover,
 .item:focus-visible {
   background: var(--color-hover);
   border-left-color: var(--color-primary);
+  padding-left: 20px;
   outline: none;
 }
 

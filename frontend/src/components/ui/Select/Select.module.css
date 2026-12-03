@@ -19,4 +19,10 @@
   color: var(--color-text-subtle);
   transform: translateY(-50%);
   pointer-events: none;
+  transition: transform var(--dur) var(--ease-spring);
+}
+
+.control:focus-within .chevron {
+  color: var(--color-primary);
+  transform: translateY(-50%) rotate(180deg);
 }

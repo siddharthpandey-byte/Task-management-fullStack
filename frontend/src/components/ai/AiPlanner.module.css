@@ -542,3 +542,99 @@
     animation: none;
   }
 }
+
+/* ---------- motion & depth ---------- */
+.headingIcon {
+  animation: var(--anim-float) 3.2s ease-in-out infinite;
+}
+
+.requirementCard {
+  border-radius: var(--radius-lg);
+  transition:
+    box-shadow var(--dur) var(--ease-out),
+    border-color var(--dur) ease;
+}
+
+.requirementCard:focus-within {
+  border-color: var(--color-focus-ring);
+  box-shadow: var(--shadow-glow), var(--shadow-card);
+}
+
+/* "thinking" state while the model generates */
+.generating {
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in srgb, var(--color-brand-to) 14%, transparent) 50%,
+    transparent 80%
+  );
+  background-size: 250% 100%;
+  border-radius: var(--radius);
+  animation: var(--anim-shimmer) 1.8s ease-in-out infinite;
+}
+
+.taskCard {
+  border-radius: var(--radius-lg);
+  animation: var(--anim-pop-in) 0.5s var(--ease-out) backwards;
+  transition:
+    box-shadow var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-spring),
+    border-color var(--dur) ease;
+}
+
+.taskCard:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-2px);
+}
+
+.taskCard:nth-child(2) {
+  animation-delay: 60ms;
+}
+.taskCard:nth-child(3) {
+  animation-delay: 120ms;
+}
+.taskCard:nth-child(4) {
+  animation-delay: 180ms;
+}
+.taskCard:nth-child(5) {
+  animation-delay: 240ms;
+}
+.taskCard:nth-child(6) {
+  animation-delay: 300ms;
+}
+.taskCard:nth-child(7) {
+  animation-delay: 360ms;
+}
+.taskCard:nth-child(8) {
+  animation-delay: 420ms;
+}
+.taskCard:nth-child(9) {
+  animation-delay: 480ms;
+}
+.taskCard:nth-child(10) {
+  animation-delay: 540ms;
+}
+.taskCard:nth-child(n + 11) {
+  animation-delay: 600ms;
+}
+
+.taskIndex {
+  color: #fff;
+  background: var(--gradient-brand);
+  box-shadow: var(--shadow-brand);
+}
+
+.savedItem {
+  border-radius: var(--radius);
+  transition:
+    background-color var(--dur) ease,
+    padding-left var(--dur) var(--ease-out);
+}
+
+.savedItem:hover {
+  padding-left: 12px;
+}
+
+.savedItemActive {
+  background: var(--gradient-soft);
+}

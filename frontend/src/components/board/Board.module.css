@@ -267,3 +267,87 @@
     max-height: none;
   }
 }
+
+/* ---------- motion & depth ---------- */
+.column {
+  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  animation: var(--anim-fade-up) 0.45s var(--ease-out) backwards;
+  transition:
+    background-color var(--dur) ease,
+    border-color var(--dur) ease,
+    box-shadow var(--dur) var(--ease-out);
+}
+
+.column:nth-child(2) {
+  animation-delay: 70ms;
+}
+.column:nth-child(3) {
+  animation-delay: 140ms;
+}
+.column:nth-child(4) {
+  animation-delay: 210ms;
+}
+.column:nth-child(n + 5) {
+  animation-delay: 280ms;
+}
+
+.columnOver {
+  background: var(--gradient-soft), var(--color-bg);
+  border: 1px dashed var(--color-focus-ring);
+  box-shadow: var(--shadow-glow);
+}
+
+.columnCount {
+  border-radius: var(--radius-pill);
+  transition: transform var(--dur) var(--ease-spring);
+}
+
+.columnOver .columnCount {
+  color: #fff;
+  background: var(--gradient-brand);
+  transform: scale(1.12);
+}
+
+/*
+ * dnd-kit drives `transform` inline, so the hover lift uses the independent
+ * `translate` property and never fights the drag.
+ */
+.card {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-border);
+  animation: var(--anim-pop-in) 0.4s var(--ease-out) backwards;
+  transition:
+    translate var(--dur) var(--ease-spring),
+    box-shadow var(--dur) var(--ease-out),
+    border-color var(--dur) ease;
+}
+
+.card:hover {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-hover);
+  translate: 0 -2px;
+}
+
+.cardPlaceholder {
+  border: 2px dashed var(--color-focus-ring);
+  background: var(--color-primary-soft);
+  opacity: 0.6;
+  translate: none;
+}
+
+.cardOverlay {
+  border-color: transparent;
+  box-shadow:
+    0 24px 48px -12px rgb(9 30 66 / 0.35),
+    var(--shadow-glow);
+  transform: rotate(3deg) scale(1.03);
+  animation: none;
+}
+
+.cardLabel {
+  border-radius: var(--radius-pill);
+}

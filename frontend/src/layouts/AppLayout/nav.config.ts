@@ -56,7 +56,8 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: "sparkle",
         to: ROUTES.AI_PLANNER,
         description: "Turn a feature requirement into a reviewed task breakdown",
-        keywords: "ai generate plan breakdown requirement llm openai gpt estimate acceptance criteria",
+        keywords:
+          "ai generate plan breakdown requirement llm openai gpt estimate acceptance criteria",
       },
       { label: "Backlog", icon: "backlog" },
       { label: "Timeline", icon: "timeline" },

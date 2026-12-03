@@ -33,3 +33,39 @@
   color: var(--color-selected-text);
   border-bottom-color: var(--color-selected-text);
 }
+
+/* ---------- motion ---------- */
+.tabs {
+  border-bottom-width: 1px;
+}
+
+.tab {
+  position: relative;
+  margin-bottom: -1px;
+  border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0;
+  transition:
+    background-color var(--dur) ease,
+    color var(--dur) ease;
+}
+
+.tab svg {
+  transition: transform var(--dur) var(--ease-spring);
+}
+
+.tab:hover svg {
+  transform: translateY(-1px) scale(1.1);
+}
+
+/* underline that grows out from the centre of the active tab */
+.active::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  bottom: 0;
+  left: 8px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--gradient-brand);
+  animation: var(--anim-grow-x) 0.4s var(--ease-spring) backwards;
+}

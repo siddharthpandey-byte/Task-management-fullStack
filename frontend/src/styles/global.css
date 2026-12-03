@@ -60,11 +60,55 @@
   --color-brand-from: #0c66e4;
   --color-brand-to: #6e5dc6;
 
-  --radius: 8px;
-  --radius-sm: 4px;
-  --shadow: 0 1px 1px rgb(9 30 66 / 0.25), 0 0 1px rgb(9 30 66 / 0.31);
-  --shadow-card: 0 1px 2px rgb(9 30 66 / 0.08);
-  --shadow-lg: 0 8px 12px rgb(9 30 66 / 0.15), 0 0 1px rgb(9 30 66 / 0.31);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --shadow: 0 1px 2px rgb(9 30 66 / 0.12), 0 0 1px rgb(9 30 66 / 0.24);
+  --shadow-card: 0 1px 2px rgb(9 30 66 / 0.06), 0 4px 12px -2px rgb(9 30 66 / 0.06);
+  --shadow-hover: 0 2px 4px rgb(9 30 66 / 0.06), 0 12px 28px -6px rgb(9 30 66 / 0.18);
+  --shadow-lg:
+    0 4px 8px rgb(9 30 66 / 0.08), 0 16px 40px -8px rgb(9 30 66 / 0.24), 0 0 1px rgb(9 30 66 / 0.31);
+  --shadow-glow: 0 0 0 3px rgb(56 139 255 / 0.22);
+  --shadow-brand: 0 6px 18px -6px rgb(12 102 228 / 0.55);
+
+  /* glass */
+  --glass-bg: rgb(255 255 255 / 0.72);
+  --glass-bg-strong: rgb(255 255 255 / 0.86);
+  --glass-border: rgb(9 30 66 / 0.08);
+  --glass-blur: 14px;
+
+  /* gradients */
+  --gradient-brand: linear-gradient(135deg, var(--color-brand-from) 0%, var(--color-brand-to) 100%);
+  --gradient-brand-hover: linear-gradient(135deg, #0055cc 0%, #5e4db2 100%);
+  --gradient-sheen: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.35) 50%,
+    transparent 70%
+  );
+  --gradient-soft: linear-gradient(135deg, rgb(12 102 228 / 0.08), rgb(110 93 198 / 0.08));
+  --page-glow-1: rgb(12 102 228 / 0.07);
+  --page-glow-2: rgb(110 93 198 / 0.06);
+  --skeleton-base: rgb(9 30 66 / 0.06);
+  --skeleton-shine: rgb(9 30 66 / 0.12);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 380ms;
+
+  /* spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
   --header-height: 56px;
   --sidebar-width: 248px;
 
@@ -76,7 +120,15 @@
   --chart-track: rgb(9 30 66 / 0.08);
 
   font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Ubuntu, "Helvetica Neue",
+    "Inter",
+    "InterVariable",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    "Noto Sans",
+    Ubuntu,
+    "Helvetica Neue",
     sans-serif;
   font-size: 14px;
   line-height: 20px;
@@ -149,7 +201,27 @@
 
     --shadow: 0 0 0 1px rgb(188 214 240 / 0.12), 0 1px 1px rgb(3 4 4 / 0.5);
     --shadow-card: 0 0 0 1px rgb(188 214 240 / 0.04);
-    --shadow-lg: 0 0 0 1px rgb(188 214 240 / 0.12), 0 8px 12px rgb(3 4 4 / 0.36);
+    --shadow-lg: 0 0 0 1px rgb(188 214 240 / 0.12), 0 16px 40px -8px rgb(3 4 4 / 0.6);
+    --shadow-hover: 0 0 0 1px rgb(188 214 240 / 0.1), 0 12px 28px -6px rgb(3 4 4 / 0.55);
+    --shadow-glow: 0 0 0 3px rgb(133 184 255 / 0.25);
+    --shadow-brand: 0 6px 18px -6px rgb(29 122 252 / 0.6);
+
+    --glass-bg: rgb(29 33 37 / 0.72);
+    --glass-bg-strong: rgb(34 39 43 / 0.88);
+    --glass-border: rgb(166 197 226 / 0.12);
+
+    --gradient-brand-hover: linear-gradient(135deg, #388bff 0%, #9f8fef 100%);
+    --gradient-sheen: linear-gradient(
+      110deg,
+      transparent 30%,
+      rgb(255 255 255 / 0.18) 50%,
+      transparent 70%
+    );
+    --gradient-soft: linear-gradient(135deg, rgb(29 122 252 / 0.14), rgb(143 126 231 / 0.12));
+    --page-glow-1: rgb(29 122 252 / 0.1);
+    --page-glow-2: rgb(143 126 231 / 0.08);
+    --skeleton-base: rgb(161 189 217 / 0.08);
+    --skeleton-shine: rgb(161 189 217 / 0.16);
   }
 }
 
@@ -168,8 +240,16 @@ body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--color-surface);
+  background:
+    radial-gradient(1200px 600px at 100% -10%, var(--page-glow-1), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, var(--page-glow-2), transparent 60%),
+    var(--color-surface);
+  background-attachment: fixed;
   overflow-x: hidden;
+}
+
+h1 {
+  letter-spacing: -0.015em;
 }
 
 h1,
@@ -226,11 +306,250 @@ textarea {
   border: 0;
 }
 
+/* slim, unobtrusive scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/*
+ * Shared keyframes. Global (unscoped) on purpose: CSS modules reference them
+ * through `var(--anim-*)` so the module compiler never rewrites the name.
+ */
+:root {
+  --anim-fade-in: fadeIn;
+  --anim-fade-up: fadeUp;
+  --anim-scale-in: scaleIn;
+  --anim-pop-in: popIn;
+  --anim-slide-in-right: slideInRight;
+  --anim-slide-down: slideDown;
+  --anim-shimmer: shimmer;
+  --anim-gradient-shift: gradientShift;
+  --anim-float: float;
+  --anim-pulse-ring: pulseRing;
+  --anim-bounce-in: bounceIn;
+  --anim-flash-success: flashSuccess;
+  --anim-spin: spin;
+  --anim-grow-x: growX;
+  --anim-grow-y: growY;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(-4px);
+  }
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(12px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.015) translateY(-2px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@keyframes gradientShift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 currentColor;
+    opacity: 1;
+  }
+  70% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  70% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes flashSuccess {
+  0% {
+    box-shadow: 0 0 0 0 rgb(34 160 107 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgb(34 160 107 / 0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes growX {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes growY {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* utilities usable from any component */
+.animate-in {
+  animation: fadeUp var(--dur-slow) var(--ease-out) backwards;
+}
+
+.stagger > * {
+  animation: fadeUp var(--dur-slow) var(--ease-out) backwards;
+}
+
+.stagger > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 120ms;
+}
+.stagger > :nth-child(5) {
+  animation-delay: 160ms;
+}
+.stagger > :nth-child(6) {
+  animation-delay: 200ms;
+}
+.stagger > :nth-child(7) {
+  animation-delay: 240ms;
+}
+.stagger > :nth-child(8) {
+  animation-delay: 280ms;
+}
+.stagger > :nth-child(9) {
+  animation-delay: 320ms;
+}
+.stagger > :nth-child(10) {
+  animation-delay: 360ms;
+}
+.stagger > :nth-child(11) {
+  animation-delay: 400ms;
+}
+.stagger > :nth-child(n + 12) {
+  animation-delay: 440ms;
+}
+
+/* glass falls back to a solid surface where blur is unsupported or unwanted */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-bg: var(--color-surface);
+    --glass-bg-strong: var(--color-surface-overlay);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: var(--color-surface);
+    --glass-bg-strong: var(--color-surface-overlay);
+    --glass-blur: 0px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
 }

@@ -85,3 +85,64 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* ---------- motion & depth ---------- */
+.tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  animation: var(--anim-fade-up) 0.45s var(--ease-out) backwards;
+  transition:
+    border-color var(--dur) ease,
+    box-shadow var(--dur) var(--ease-out),
+    transform var(--dur) var(--ease-spring);
+}
+
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--gradient-brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.tile:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-3px);
+  text-decoration: none;
+}
+
+.tile:hover::before {
+  transform: scaleX(1);
+}
+
+li:nth-child(2) > .tile {
+  animation-delay: 45ms;
+}
+li:nth-child(3) > .tile {
+  animation-delay: 90ms;
+}
+li:nth-child(4) > .tile {
+  animation-delay: 135ms;
+}
+li:nth-child(5) > .tile {
+  animation-delay: 180ms;
+}
+li:nth-child(6) > .tile {
+  animation-delay: 225ms;
+}
+li:nth-child(7) > .tile {
+  animation-delay: 270ms;
+}
+li:nth-child(8) > .tile {
+  animation-delay: 315ms;
+}
+li:nth-child(9) > .tile {
+  animation-delay: 360ms;
+}
+li:nth-child(n + 10) > .tile {
+  animation-delay: 405ms;
+}

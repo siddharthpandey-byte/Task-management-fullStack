@@ -29,13 +29,13 @@
   padding: 0 12px;
   color: var(--color-text);
   background: var(--color-input-bg);
-  border: 1px solid var(--color-input-border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
   font-size: 14px;
   transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+    background-color var(--dur) ease,
+    border-color var(--dur) ease,
+    box-shadow var(--dur) var(--ease-out);
 }
 
 .input::placeholder {
@@ -44,12 +44,13 @@
 
 .input:hover:not(:disabled):not(:focus) {
   background: var(--color-input-bg-hover);
+  border-color: var(--color-input-border);
 }
 
 .input:focus {
   outline: none;
   border-color: var(--color-focus-ring);
-  box-shadow: inset 0 0 0 1px var(--color-focus-ring);
+  box-shadow: var(--shadow-glow);
 }
 
 .input:disabled {
@@ -70,7 +71,7 @@
 
 .invalid:focus {
   border-color: var(--color-danger-bold);
-  box-shadow: inset 0 0 0 1px var(--color-danger-bold);
+  box-shadow: 0 0 0 3px rgb(201 55 44 / 0.2);
 }
 
 .adornment {
@@ -89,6 +90,7 @@
   font-size: 12px;
   line-height: 16px;
   color: var(--color-danger);
+  animation: var(--anim-slide-down) var(--dur) var(--ease-out) backwards;
 }
 
 .error svg {

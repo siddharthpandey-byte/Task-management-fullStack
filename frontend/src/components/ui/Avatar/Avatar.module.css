@@ -6,7 +6,18 @@
   color: #fff;
   font-weight: 600;
   background: linear-gradient(135deg, var(--color-brand-from), var(--color-brand-to));
+  box-shadow: 0 0 0 2px var(--color-surface);
   user-select: none;
+  transition:
+    transform var(--dur) var(--ease-spring),
+    box-shadow var(--dur) ease;
+}
+
+.avatar:hover {
+  transform: translateY(-1px) scale(1.08);
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px color-mix(in srgb, var(--color-brand-to) 45%, transparent);
 }
 
 .xs {

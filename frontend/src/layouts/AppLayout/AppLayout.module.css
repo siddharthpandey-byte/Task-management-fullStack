@@ -1,7 +1,6 @@
 .shell {
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--color-surface);
 }
 
 .skipLink {
@@ -30,8 +29,13 @@
   gap: 12px;
   height: var(--header-height);
   padding: 0 12px;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.04),
+    0 8px 24px -16px rgb(9 30 66 / 0.25);
 }
 
 .left,
@@ -43,7 +47,7 @@
 }
 
 .toggle svg {
-  transition: transform 0.2s ease;
+  transition: transform 0.35s var(--ease-spring);
 }
 
 .shell[data-layout="desktop"][data-sidebar="closed"] .toggle svg {
@@ -60,8 +64,9 @@
   border-radius: var(--radius-sm);
   font-size: 16px;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   text-decoration: none;
+  transition: background-color var(--dur-fast) ease;
 }
 
 .brand:hover {
@@ -71,6 +76,23 @@
 
 .brand svg {
   color: var(--color-primary);
+  transition: transform 0.5s var(--ease-spring);
+}
+
+.brand:hover svg {
+  transform: rotate(-8deg) scale(1.12);
+}
+
+.brandName {
+  background: linear-gradient(
+    120deg,
+    var(--color-text) 0%,
+    var(--color-brand-from) 55%,
+    var(--color-brand-to) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .center {
@@ -103,11 +125,11 @@
   width: var(--sidebar-width);
   height: calc(100vh - var(--header-height));
   height: calc(100dvh - var(--header-height));
-  background: var(--color-bg);
-  border-right: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  border-right: 1px solid var(--glass-border);
   overflow: hidden;
   transition:
-    width 0.2s ease,
+    width 0.32s var(--ease-out),
     border-color 0.2s ease;
 }
 
@@ -137,23 +159,27 @@
 }
 
 .fallback {
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   min-height: 240px;
+}
+
+.fallbackGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
 }
 
 .scrim {
   position: fixed;
   inset: var(--header-height) 0 0 0;
   z-index: 24;
-  background: rgb(9 30 66 / 0.54);
-  animation: fade 0.2s ease;
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
+  background: rgb(9 30 66 / 0.4);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: var(--anim-fade-in) 0.24s ease;
 }
 
 /* ---------- tablet ---------- */
@@ -173,9 +199,12 @@
     z-index: 25;
     width: min(var(--sidebar-width), 85vw);
     height: auto;
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: blur(var(--glass-blur));
+    backdrop-filter: blur(var(--glass-blur));
     box-shadow: var(--shadow-lg);
     transform: translateX(-105%);
-    transition: transform 0.22s ease;
+    transition: transform 0.34s var(--ease-out);
   }
 
   .sidebarSlot > * {

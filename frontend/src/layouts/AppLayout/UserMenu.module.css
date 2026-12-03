@@ -37,7 +37,13 @@
   color: #fff;
   font-weight: 600;
   background: linear-gradient(135deg, var(--color-brand-from), var(--color-brand-to));
-  transition: box-shadow 0.1s ease;
+  transition:
+    box-shadow var(--dur) ease,
+    transform var(--dur) var(--ease-spring);
+}
+
+.trigger:hover .avatar {
+  transform: scale(1.08);
 }
 
 .avatar {
@@ -59,8 +65,13 @@
   z-index: 40;
   width: min(300px, calc(100vw - 24px));
   padding: 8px 0;
-  background: var(--color-surface-overlay);
-  border-radius: var(--radius);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  border: 1px solid var(--glass-border);
+  transform-origin: top right;
+  animation: var(--anim-scale-in) 0.2s var(--ease-out);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
 }
 

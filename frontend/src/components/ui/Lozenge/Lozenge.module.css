@@ -2,11 +2,18 @@
   display: inline-flex;
   align-items: center;
   max-width: 100%;
-  padding: 0 4px;
-  border-radius: 3px;
+  gap: 5px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent);
   font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.02em;
   line-height: 16px;
+  animation: var(--anim-fade-in) var(--dur) ease backwards;
+  transition:
+    transform var(--dur) var(--ease-spring),
+    background-color var(--dur) ease;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -19,6 +26,17 @@
 .inprogress {
   color: var(--color-info);
   background: var(--color-info-bg);
+}
+
+/* live dot for work that is actively in progress */
+.inprogress::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+  animation: var(--anim-pulse-ring) 1.8s ease-out infinite;
 }
 
 .success {

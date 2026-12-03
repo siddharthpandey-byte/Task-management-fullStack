@@ -20,7 +20,10 @@
 }
 
 .page {
-  padding: 0 8px;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-button);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   color: var(--color-text-muted);
   white-space: nowrap;

@@ -44,3 +44,14 @@
 .magenta {
   background: #cd519d;
 }
+
+/* ---------- motion ---------- */
+.tile {
+  transition: transform 0.4s var(--ease-spring);
+}
+
+a:hover > .tile,
+a:hover .tile,
+button:hover .tile {
+  transform: rotate(-6deg) scale(1.08);
+}

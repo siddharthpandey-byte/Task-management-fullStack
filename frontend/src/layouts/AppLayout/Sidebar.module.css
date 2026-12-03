@@ -22,8 +22,17 @@
   width: 32px;
   height: 32px;
   color: rgb(255 255 255 / 0.22);
-  background: linear-gradient(135deg, var(--color-brand-from), var(--color-brand-to));
-  border-radius: 6px;
+  background: linear-gradient(
+    135deg,
+    var(--color-brand-from),
+    var(--color-brand-to),
+    #22a06b,
+    var(--color-brand-from)
+  );
+  background-size: 300% 300%;
+  border-radius: 10px;
+  box-shadow: var(--shadow-brand);
+  animation: var(--anim-gradient-shift) 10s ease-in-out infinite;
 }
 
 .workspaceText {
@@ -67,6 +76,27 @@
   gap: 2px;
 }
 
+/* nav entries cascade in once, when the shell mounts */
+.list > li {
+  animation: var(--anim-fade-up) 0.4s var(--ease-out) backwards;
+}
+
+.list > li:nth-child(2) {
+  animation-delay: 40ms;
+}
+.list > li:nth-child(3) {
+  animation-delay: 80ms;
+}
+.list > li:nth-child(4) {
+  animation-delay: 120ms;
+}
+.list > li:nth-child(5) {
+  animation-delay: 160ms;
+}
+.list > li:nth-child(n + 6) {
+  animation-delay: 200ms;
+}
+
 .sectionTitle {
   padding: 4px 12px 6px;
   color: var(--color-text-subtle);
@@ -93,9 +123,21 @@
   height: 36px;
   padding: 0 8px 0 12px;
   color: var(--color-text-muted);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   font-weight: 500;
   text-decoration: none;
+  transition:
+    background-color var(--dur) ease,
+    color var(--dur) ease,
+    box-shadow var(--dur) ease;
+}
+
+.itemIcon {
+  transition: transform var(--dur) var(--ease-spring);
+}
+
+a.item:hover .itemIcon {
+  transform: translateX(2px) scale(1.08);
 }
 
 a.item:hover {
@@ -115,7 +157,8 @@ a.item:focus-visible {
 .itemActive,
 a.itemActive:hover {
   color: var(--color-selected-text);
-  background: var(--color-selected);
+  background: var(--gradient-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-selected-text) 18%, transparent);
 }
 
 .itemActive::before {
@@ -125,8 +168,10 @@ a.itemActive:hover {
   bottom: 8px;
   left: 0;
   width: 3px;
-  border-radius: 0 2px 2px 0;
-  background: var(--color-selected-text);
+  border-radius: 0 3px 3px 0;
+  background: var(--gradient-brand);
+  transform-origin: center;
+  animation: var(--anim-grow-y) 0.35s var(--ease-spring) backwards;
 }
 
 .itemIcon {
