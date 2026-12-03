@@ -15,6 +15,8 @@ export const API_ENDPOINTS = {
   },
   USERS: {
     LIST: "/users",
+    ROLE: (id: string) => `/users/${encodeURIComponent(id)}/role`,
+    STATUS: (id: string) => `/users/${encodeURIComponent(id)}/status`,
   },
   PROJECTS: {
     LIST: "/projects",
@@ -23,8 +25,21 @@ export const API_ENDPOINTS = {
     RESTORE: (key: string) => `/projects/${encodeURIComponent(key)}/restore`,
     TASKS: (key: string) => `/projects/${encodeURIComponent(key)}/tasks`,
     BOARD: (key: string) => `/projects/${encodeURIComponent(key)}/board`,
+    MEMBERS: (key: string) => `/projects/${encodeURIComponent(key)}/members`,
+    MEMBER: (key: string, userId: string) =>
+      `/projects/${encodeURIComponent(key)}/members/${encodeURIComponent(userId)}`,
+    REPORT: (key: string) => `/projects/${encodeURIComponent(key)}/report`,
   },
   DASHBOARD: "/dashboard",
+  AI: {
+    GENERATE_TASKS: "/ai/generate-tasks",
+    REGENERATE_TASK: "/ai/regenerate-task",
+  },
+  TASK_BREAKDOWNS: {
+    LIST: "/task-breakdowns",
+    DETAIL: (id: string) => `/task-breakdowns/${encodeURIComponent(id)}`,
+    IMPORT: (id: string) => `/task-breakdowns/${encodeURIComponent(id)}/import`,
+  },
   TASKS: {
     LIST: "/tasks",
     DETAIL: (taskKey: string) => `/tasks/${encodeURIComponent(taskKey)}`,

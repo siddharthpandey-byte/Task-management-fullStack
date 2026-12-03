@@ -6,13 +6,9 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { ROUTES } from "../../constants/route.constant";
 import SystemStatus from "../Home";
 import styles from "./Admin.module.css";
+import { UsersTable } from "./UsersTable";
 
 const UPCOMING: { title: string; text: string; icon: IconName }[] = [
-  {
-    title: "User management",
-    text: "Invite people, change roles, deactivate accounts.",
-    icon: "users",
-  },
   { title: "Security", text: "Session policies and sign-in activity.", icon: "lock" },
   { title: "Email", text: "Delivery settings for notifications and resets.", icon: "mail" },
 ];
@@ -29,8 +25,10 @@ export default function AdminPage() {
           { label: "Admin console" },
         ]}
         title="Admin console"
-        description="Workspace-wide settings and system health."
+        description="People, roles and system health for the whole workspace."
       />
+
+      <UsersTable />
 
       <div className={styles.grid}>
         <SystemStatus />

@@ -54,3 +54,16 @@ export const projectDetailsSchema = z.object({ name, description, lead, members 
 
 export type CreateProjectFormValues = z.infer<typeof createProjectSchema>;
 export type ProjectDetailsFormValues = z.infer<typeof projectDetailsSchema>;
+
+// Team tab: add a batch of people (the API caps one request at MEMBERS_ADD_MAX)
+export const addMembersSchema = z.object({
+  people: z
+    .array(person)
+    .min(1, "Choose at least one person")
+    .max(
+      PROJECT_LIMITS.MEMBERS_ADD_MAX,
+      `Add at most ${PROJECT_LIMITS.MEMBERS_ADD_MAX} people at a time`
+    ),
+});
+
+export type AddMembersFormValues = z.infer<typeof addMembersSchema>;

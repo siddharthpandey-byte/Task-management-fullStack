@@ -327,6 +327,8 @@ export async function createTask(
     reporter: user.id,
     dueDate: input.dueDate ?? null,
     labels: input.labels ?? [],
+    estimateHours: input.estimateHours ?? null,
+    acceptanceCriteria: input.acceptanceCriteria ?? [],
     completedAt: status === TASK_STATUS.DONE ? new Date() : null,
     rank,
   });
@@ -357,6 +359,11 @@ export async function updateTask(
   if (input.priority !== undefined) task.priority = input.priority;
   if (input.dueDate !== undefined) task.dueDate = input.dueDate;
   if (input.labels !== undefined) task.labels = input.labels;
+  if (input.estimateHours !== undefined)
+    task.estimateHours = input.estimateHours;
+  if (input.acceptanceCriteria !== undefined) {
+    task.acceptanceCriteria = input.acceptanceCriteria;
+  }
 
   if (input.status !== undefined) applyStatus(task, input.status);
 

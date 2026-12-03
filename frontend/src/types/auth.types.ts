@@ -13,6 +13,13 @@ export interface User {
   updatedAt: string;
 }
 
+export interface UserListQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+  isActive?: boolean;
+}
+
 export interface AuthPayload {
   user: User;
 }

@@ -23,6 +23,7 @@ import type { Role } from "../../types/auth.types";
 import type { DashboardStats, DashboardTask } from "../../types/dashboard.types";
 import { getFirstName, getInitials } from "../../utils/user.helper";
 import styles from "./Dashboard.module.css";
+import { TeamReport } from "./TeamReport";
 
 const PERMISSIONS: Record<Role, string[]> = {
   admin: ["Manage users and roles", "Create and archive projects", "Assign and track tasks"],
@@ -150,6 +151,8 @@ export default function DashboardPage() {
           );
         })}
       </section>
+
+      {data?.report && <TeamReport report={data.report} />}
 
       <div className={styles.grid}>
         <div className={styles.mainCol}>

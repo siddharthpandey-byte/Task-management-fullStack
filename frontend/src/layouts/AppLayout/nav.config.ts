@@ -51,6 +51,13 @@ export const NAV_SECTIONS: NavSection[] = [
         description: "Drag tasks across To Do, In Progress, In Review and Done",
         keywords: "board kanban columns drag drop status sprint",
       },
+      {
+        label: "AI Task Generator",
+        icon: "sparkle",
+        to: ROUTES.AI_PLANNER,
+        description: "Turn a feature requirement into a reviewed task breakdown",
+        keywords: "ai generate plan breakdown requirement llm openai gpt estimate acceptance criteria",
+      },
       { label: "Backlog", icon: "backlog" },
       { label: "Timeline", icon: "timeline" },
     ],

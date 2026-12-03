@@ -45,6 +45,7 @@ export const PROJECT_LIMITS = {
   NAME_MAX: 80,
   DESCRIPTION_MAX: 2000,
   MEMBERS_MAX: 100,
+  MEMBERS_ADD_MAX: 20,
 } as const;
 
 // --- tasks -------------------------------------------------------------------
@@ -103,3 +104,35 @@ export const TASK_LIMITS = {
 } as const;
 // lowercase letters, digits, dash/underscore/dot; no spaces (Jira-style labels)
 export const TASK_LABEL_REGEX = /^[a-z0-9][a-z0-9._-]*$/;
+
+// task estimates and acceptance criteria (shared by tasks and AI breakdowns)
+export const ESTIMATE_LIMITS = {
+  MIN_HOURS: 0.25,
+  TASK_MAX_HOURS: 1000,
+  CRITERIA_MAX: 20,
+  CRITERION_MAX: 500,
+} as const;
+
+// --- AI task generator -------------------------------------------------------
+
+// the AI only proposes these three; edited/saved tasks may use any task priority
+export const AI_PRIORITY_VALUES = ["low", "medium", "high"] as const;
+
+export const AI_LIMITS = {
+  REQUIREMENT_MIN: 10,
+  REQUIREMENT_MAX: 4000,
+  BREAKDOWN_TITLE_MAX: 120,
+  TASKS_MAX: 20,
+  TASK_TITLE_MAX: 200,
+  TASK_DESCRIPTION_MAX: 2000,
+  CRITERIA_MAX: 10,
+  CRITERION_MAX: 300,
+  HOURS_MIN: 0.25,
+  HOURS_MAX: 80,
+} as const;
+
+export const TASK_BREAKDOWN_BODY_LIMIT = "200kb";
+
+// rounds to the nearest quarter hour, never below the minimum
+export const roundHours = (hours: number) =>
+  Math.max(AI_LIMITS.HOURS_MIN, Math.round(hours * 4) / 4);

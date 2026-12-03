@@ -19,6 +19,7 @@ import { Button } from "../../components/ui/Button";
 import { buttonClass } from "../../components/ui/Button/buttonClass";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { ErrorState } from "../../components/ui/ErrorState";
+import { Icon } from "../../components/ui/Icon";
 import { Lozenge } from "../../components/ui/Lozenge";
 import { Select } from "../../components/ui/Select";
 import { Spinner } from "../../components/ui/Spinner";
@@ -27,6 +28,7 @@ import { TextField } from "../../components/ui/TextField";
 import { UserPicker } from "../../components/ui/UserPicker";
 import { projectTasksPath, ROUTES } from "../../constants/route.constant";
 import {
+  ESTIMATE_LIMITS,
   TASK_KEY_REGEX,
   TASK_LIMITS,
   TASK_PRIORITIES,
@@ -39,6 +41,7 @@ import {
 import { useProject } from "../../hooks/useProjects";
 import { useTask } from "../../hooks/useTasks";
 import type { Task, UpdateTaskInput } from "../../types/task.types";
+import { formatHours } from "../../utils/breakdown.helper";
 import { formatDateTime, toDayString } from "../../utils/task.helper";
 import styles from "./TaskDetail.module.css";
 
@@ -156,6 +159,11 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
             canEdit={canEdit}
             onSave={(description) => save({ description })}
           />
+          <InlineCriteria
+            task={task}
+            canEdit={canEdit}
+            onSave={(acceptanceCriteria) => save({ acceptanceCriteria })}
+          />
         </main>
 
         <aside className={styles.side} aria-label="Task details">
@@ -239,6 +247,21 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
                 />
               ) : (
                 <DueDate task={task} />
+              )}
+            </DetailRow>
+
+            <DetailRow label="Estimate">
+              {canEdit ? (
+                <EstimateField
+                  key={task.estimateHours ?? "none"}
+                  task={task}
+                  disabled={saving}
+                  onSave={(estimateHours) => save({ estimateHours })}
+                />
+              ) : task.estimateHours ? (
+                <span>{formatHours(task.estimateHours)}</span>
+              ) : (
+                <span className={styles.muted}>None</span>
               )}
             </DetailRow>
 
@@ -496,6 +519,156 @@ function InlineDescription({
             if (event.key === "Escape") setDraft(null);
           }}
         />
+        <div className={styles.inlineActions}>
+          <Button type="submit" size="sm">
+            Save
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setDraft(null)}>
+            Cancel
+          </Button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+// hours, committed on blur / Enter; empty clears the estimate
+function EstimateField({
+  task,
+  disabled,
+  onSave,
+}: {
+  task: Task;
+  disabled: boolean;
+  onSave: (hours: number | null) => void;
+}) {
+  const initial = task.estimateHours == null ? "" : String(task.estimateHours);
+  const [value, setValue] = useState(initial);
+  const [error, setError] = useState("");
+  const commit = () => {
+    if (value.trim() === initial) return;
+    if (value.trim() === "") return onSave(null);
+    const hours = Number(value);
+    if (
+      !Number.isFinite(hours) ||
+      hours < ESTIMATE_LIMITS.MIN_HOURS ||
+      hours > ESTIMATE_LIMITS.TASK_MAX_HOURS
+    ) {
+      setError(`Enter ${ESTIMATE_LIMITS.MIN_HOURS}–${ESTIMATE_LIMITS.TASK_MAX_HOURS} hours`);
+      return;
+    }
+    onSave(hours);
+  };
+  return (
+    <TextField
+      label="Estimate (hours)"
+      type="number"
+      inputMode="decimal"
+      step={0.25}
+      min={ESTIMATE_LIMITS.MIN_HOURS}
+      max={ESTIMATE_LIMITS.TASK_MAX_HOURS}
+      placeholder="Hours"
+      className={styles.hiddenLabel}
+      value={value}
+      error={error}
+      disabled={disabled}
+      onChange={(event) => {
+        setValue(event.target.value);
+        setError("");
+      }}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") commit();
+      }}
+    />
+  );
+}
+
+function InlineCriteria({
+  task,
+  canEdit,
+  onSave,
+}: {
+  task: Task;
+  canEdit: boolean;
+  onSave: (criteria: string[]) => Promise<boolean>;
+}) {
+  const criteria = task.acceptanceCriteria ?? [];
+  const [draft, setDraft] = useState<string[] | null>(null);
+
+  if (draft === null) {
+    if (!canEdit && criteria.length === 0) return null;
+    return (
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>Acceptance criteria</h2>
+          {canEdit && (
+            <button
+              type="button"
+              className={styles.inlineLink}
+              onClick={() => setDraft(criteria.length ? [...criteria] : [""])}
+            >
+              {criteria.length ? "Edit" : "Add"}
+            </button>
+          )}
+        </div>
+        {criteria.length > 0 ? (
+          <ul className={styles.criteria}>
+            {criteria.map((item, i) => (
+              <li key={i}>{item}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.muted}>No acceptance criteria</p>
+        )}
+      </section>
+    );
+  }
+
+  return (
+    <section className={styles.section}>
+      <form
+        className={styles.inlineForm}
+        aria-label="Edit acceptance criteria"
+        onSubmit={async (event) => {
+          event.preventDefault();
+          const next = draft.map((item) => item.trim()).filter(Boolean);
+          if (await onSave(next)) setDraft(null);
+        }}
+      >
+        <h2 className={styles.sectionTitle}>Acceptance criteria</h2>
+        {draft.map((item, i) => (
+          <div key={i} className={styles.criterionRow}>
+            <TextField
+              label={`Criterion ${i + 1}`}
+              className={styles.hiddenLabel}
+              value={item}
+              autoFocus={i === draft.length - 1}
+              maxLength={ESTIMATE_LIMITS.CRITERION_MAX}
+              onChange={(event) =>
+                setDraft(draft.map((value, j) => (j === i ? event.target.value : value)))
+              }
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              iconOnly
+              aria-label={`Remove criterion ${i + 1}`}
+              onClick={() => setDraft(draft.filter((_, j) => j !== i))}
+            >
+              <Icon name="x" size={16} />
+            </Button>
+          </div>
+        ))}
+        {draft.length < ESTIMATE_LIMITS.CRITERIA_MAX && (
+          <button
+            type="button"
+            className={styles.inlineLink}
+            onClick={() => setDraft([...draft, ""])}
+          >
+            + Add criterion
+          </button>
+        )}
         <div className={styles.inlineActions}>
           <Button type="submit" size="sm">
             Save

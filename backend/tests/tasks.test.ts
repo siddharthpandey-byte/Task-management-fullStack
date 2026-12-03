@@ -472,3 +472,44 @@ describe("project membership changes", () => {
     expect(done.body.data.task.assignee).toMatchObject({ id: member.id });
   });
 });
+
+describe("task estimates and acceptance criteria", () => {
+  it("stores, updates and clears them", async () => {
+    const { member } = await setup();
+    const created = await member.client.post("/projects/WEB/tasks", {
+      ...TASK,
+      estimateHours: 2.6,
+      acceptanceCriteria: [" Shows an error for bad passwords ", "Remembers the email"],
+    });
+    expect(created.status).toBe(201);
+    expect(created.body.data.task).toMatchObject({
+      estimateHours: 2.5,
+      acceptanceCriteria: ["Shows an error for bad passwords", "Remembers the email"],
+    });
+
+    const updated = await member.client.patch("/tasks/WEB-1", {
+      estimateHours: null,
+      acceptanceCriteria: [],
+    });
+    expect(updated.status).toBe(200);
+    expect(updated.body.data.task).toMatchObject({ estimateHours: null, acceptanceCriteria: [] });
+  });
+
+  it("defaults to no estimate and no criteria", async () => {
+    const { member } = await setup();
+    const res = await member.client.post("/projects/WEB/tasks", TASK);
+    expect(res.body.data.task).toMatchObject({ estimateHours: null, acceptanceCriteria: [] });
+  });
+
+  it.each([
+    [{ estimateHours: 0 }, "at least 0.25"],
+    [{ estimateHours: 1001 }, "at most 1000"],
+    [{ acceptanceCriteria: [""] }, "can't be empty"],
+    [{ acceptanceCriteria: Array.from({ length: 21 }, (_, i) => `c${i}`) }, "at most 20"],
+  ])("rejects %o", async (body, message) => {
+    const { member } = await setup();
+    const res = await member.client.post("/projects/WEB/tasks", { ...TASK, ...body });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toContain(message);
+  });
+});

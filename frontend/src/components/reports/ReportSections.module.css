@@ -1,0 +1,132 @@
+.meta {
+  font-size: 12px;
+  color: var(--color-text-subtle);
+}
+
+.cardLink {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.cardLink:hover {
+  text-decoration: underline;
+}
+
+.empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-subtle);
+}
+
+.padded {
+  padding: 16px 20px;
+}
+
+/* --- overdue rows ------------------------------------------------------- */
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  min-height: 44px;
+  padding: 8px 20px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row:hover {
+  background: var(--color-hover);
+}
+
+.summary {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.summaryLink {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  color: var(--color-text);
+}
+
+.summaryLink:hover .taskTitle {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.taskKey {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-text-subtle);
+}
+
+.taskTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cell {
+  max-width: 160px;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.due {
+  font-size: 13px;
+}
+
+.more {
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.more a {
+  color: var(--color-primary);
+}
+
+.more a:hover {
+  text-decoration: underline;
+}
+
+/* --- layout helpers shared by report pages ----------------------------- */
+
+.chartGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 640px) {
+  .chartGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .row {
+    padding: 8px 16px;
+  }
+}

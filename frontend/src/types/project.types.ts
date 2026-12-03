@@ -64,4 +64,17 @@ export interface CreateProjectInput {
   memberIds?: string[];
 }
 
+// a person on the project's team, with their open workload there
+export interface ProjectMember extends Person {
+  isLead: boolean;
+  openTasks: number;
+}
+
+export interface ProjectMembers {
+  members: ProjectMember[];
+  total: number;
+  // most people the team may hold (includes the lead)
+  limit: number;
+}
+
 export type UpdateProjectInput = Partial<Omit<CreateProjectInput, "key">>;

@@ -5,6 +5,7 @@ import {
   type InferSchemaType,
 } from "mongoose";
 import {
+  ESTIMATE_LIMITS,
   TASK_KEY_REGEX,
   TASK_LIMITS,
   TASK_PRIORITY,
@@ -82,6 +83,27 @@ const taskSchema = new Schema(
       validate: {
         validator: (v: unknown[]) => v.length <= TASK_LIMITS.LABELS_MAX,
         message: `A task can have at most ${TASK_LIMITS.LABELS_MAX} labels`,
+      },
+    },
+    // original estimate in hours (Jira's "original estimate"); null = not estimated
+    estimateHours: {
+      type: Number,
+      default: null,
+      min: ESTIMATE_LIMITS.MIN_HOURS,
+      max: ESTIMATE_LIMITS.TASK_MAX_HOURS,
+    },
+    acceptanceCriteria: {
+      type: [
+        {
+          type: String,
+          trim: true,
+          maxlength: ESTIMATE_LIMITS.CRITERION_MAX,
+        },
+      ],
+      default: [],
+      validate: {
+        validator: (v: unknown[]) => v.length <= ESTIMATE_LIMITS.CRITERIA_MAX,
+        message: `A task can have at most ${ESTIMATE_LIMITS.CRITERIA_MAX} acceptance criteria`,
       },
     },
     // when the task last moved to "done"; cleared if it is reopened

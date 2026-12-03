@@ -10,6 +10,12 @@ const PATHS = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  sparkle: (
+    <>
+      <path d="M12 3.5 13.8 9a2 2 0 0 0 1.2 1.2l5.5 1.8-5.5 1.8a2 2 0 0 0-1.2 1.2L12 20.5 10.2 15A2 2 0 0 0 9 13.8L3.5 12 9 10.2A2 2 0 0 0 10.2 9L12 3.5Z" />
+      <path d="M19 3v3M17.5 4.5h3" />
+    </>
+  ),
   chevronDown: <path d="m6 9 6 6 6-6" />,
   chevronRight: <path d="m9 6 6 6-6 6" />,
   chevronsLeft: <path d="m11 17-5-5 5-5M18 17l-5-5 5-5" />,
@@ -144,6 +150,7 @@ const PATHS = {
     </>
   ),
   edit: <path d="M4 20h4L19 9l-4-4L4 16v4ZM14 6l4 4" />,
+  chart: <path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6" />,
 } as const;
 
 export type IconName = keyof typeof PATHS;

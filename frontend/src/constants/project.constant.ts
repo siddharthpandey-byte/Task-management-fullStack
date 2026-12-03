@@ -12,6 +12,8 @@ export const PROJECT_LIMITS = {
   NAME_MAX: 80,
   DESCRIPTION_MAX: 2000,
   MEMBERS_MAX: 100,
+  // people added in one go (matches the API)
+  MEMBERS_ADD_MAX: 20,
 } as const;
 
 export const PROJECT_PAGE_SIZE = 20;

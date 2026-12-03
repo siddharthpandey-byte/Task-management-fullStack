@@ -47,4 +47,12 @@ export const TASK_LIMITS = {
   LABEL_MAX: 30,
 } as const;
 
+// Mirrors backend ESTIMATE_LIMITS
+export const ESTIMATE_LIMITS = {
+  MIN_HOURS: 0.25,
+  TASK_MAX_HOURS: 1000,
+  CRITERIA_MAX: 20,
+  CRITERION_MAX: 500,
+} as const;
+
 export const TASK_PAGE_SIZE = 25;

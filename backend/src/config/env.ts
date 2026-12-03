@@ -48,6 +48,33 @@ const envSchema = z
     SMTP_USER: z.string().optional(),
     SMTP_PASS: z.string().optional(),
     MAIL_FROM: z.string().default("TaskFlow <no-reply@localhost>"),
+
+    // AI task generator (optional: without a key for the active provider the AI
+    // endpoints answer 503 and the rest of the app works as usual).
+    // Unset → "gemini" when GEMINI_API_KEY is set, otherwise "openai".
+    AI_PROVIDER: z
+      .enum(["openai", "gemini"])
+      .optional()
+      .or(z.literal("").transform(() => undefined)),
+    OPENAI_API_KEY: z
+      .string()
+      .optional()
+      .transform((value) => value?.trim() || undefined),
+    // must support structured outputs (JSON schema) on Chat Completions
+    OPENAI_MODEL: z.string().trim().min(1).default("gpt-4o-mini"),
+    GEMINI_API_KEY: z
+      .string()
+      .optional()
+      .transform((value) => value?.trim() || undefined),
+    GEMINI_MODEL: z.string().trim().min(1).default("gemini-2.5-flash"),
+    AI_REQUEST_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .min(5_000)
+      .max(300_000)
+      .default(60_000),
+    // generations per user per 15 minutes
+    AI_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
   })
   .superRefine((value, ctx) => {
     if (value.NODE_ENV === "production" && !value.SMTP_HOST) {
@@ -67,7 +94,12 @@ const envSchema = z
         message: "APP_URL must use https in production",
       });
     }
-  });
+  })
+  .transform((value) => ({
+    ...value,
+    AI_PROVIDER:
+      value.AI_PROVIDER ?? (value.GEMINI_API_KEY ? "gemini" : "openai"),
+  }));
 
 const parsed = envSchema.safeParse(process.env);
 

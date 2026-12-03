@@ -13,9 +13,16 @@ import {
   getBoard,
   listProjectTasks,
 } from "../controllers/task.controller.js";
+import { projectReport } from "../controllers/dashboard.controller.js";
+import {
+  addMembers,
+  listMembers,
+  removeMember,
+} from "../controllers/member.controller.js";
 import { authenticate, authorize } from "../middlewares/auth.js";
 import { validate } from "../middlewares/validate.js";
 import {
+  addMembersSchema,
   createProjectSchema,
   updateProjectSchema,
 } from "../validators/project.validator.js";
@@ -38,5 +45,14 @@ router.post("/:key/restore", canWrite, restoreProject);
 router.get("/:key/tasks", listProjectTasks);
 router.post("/:key/tasks", validate(createTaskSchema), createTask);
 router.get("/:key/board", getBoard);
+
+// team: anyone who can see the project sees its team; only the lead
+// (manager) or an admin changes it (checked in the member service)
+router.get("/:key/members", listMembers);
+router.post("/:key/members", canWrite, validate(addMembersSchema), addMembers);
+router.delete("/:key/members/:userId", canWrite, removeMember);
+
+// reporting
+router.get("/:key/report", projectReport);
 
 export default router;

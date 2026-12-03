@@ -18,6 +18,14 @@ import { ProjectTile } from "./ProjectTile";
 import { ProjectViewTabs, type ProjectView } from "./ProjectViewTabs";
 import styles from "./ProjectPageShell.module.css";
 
+// used in the browser tab title
+const VIEW_LABELS: Record<ProjectView, string> = {
+  list: "tasks",
+  board: "board",
+  team: "team",
+  reports: "reports",
+};
+
 export interface ProjectPageContext {
   project: ProjectDetail;
   // the signed-in user may create and change tasks here
@@ -93,7 +101,7 @@ export function ProjectPageShell({
 
   return (
     <div className={`${styles.page} ${view === "board" ? styles.wide : ""}`}>
-      <title>{`${project.key} ${view === "board" ? "board" : "tasks"} · ${APP_NAME}`}</title>
+      <title>{`${project.key} ${VIEW_LABELS[view]} · ${APP_NAME}`}</title>
       <PageHeader
         breadcrumbs={[{ label: "Projects", to: ROUTES.PROJECTS }, { label: project.name }]}
         title={

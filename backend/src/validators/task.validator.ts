@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  ESTIMATE_LIMITS,
   PROJECT_KEY_REGEX,
   TASK_KEY_REGEX,
   TASK_LABEL_REGEX,
@@ -88,6 +89,37 @@ const labels = z
   )
   .transform((list) => [...new Set(list)]);
 
+// hours, in quarter-hour steps; null clears the estimate
+const estimateHours = z
+  .number({ error: "Estimate must be a number of hours" })
+  .min(
+    ESTIMATE_LIMITS.MIN_HOURS,
+    `Estimate must be at least ${ESTIMATE_LIMITS.MIN_HOURS} hours`
+  )
+  .max(
+    ESTIMATE_LIMITS.TASK_MAX_HOURS,
+    `Estimate must be at most ${ESTIMATE_LIMITS.TASK_MAX_HOURS} hours`
+  )
+  .transform((hours) => Math.round(hours * 4) / 4)
+  .nullable();
+
+const acceptanceCriteria = z
+  .array(
+    z
+      .string({ error: "Acceptance criteria must be text" })
+      .trim()
+      .min(1, "Acceptance criteria can't be empty")
+      .max(
+        ESTIMATE_LIMITS.CRITERION_MAX,
+        `Each acceptance criterion must be at most ${ESTIMATE_LIMITS.CRITERION_MAX} characters`
+      ),
+    { error: "Acceptance criteria must be a list" }
+  )
+  .max(
+    ESTIMATE_LIMITS.CRITERIA_MAX,
+    `A task can have at most ${ESTIMATE_LIMITS.CRITERIA_MAX} acceptance criteria`
+  );
+
 // strictObject: project, key, number, reporter, completedAt can never be mass-assigned
 export const createTaskSchema = z.strictObject({
   title,
@@ -98,6 +130,8 @@ export const createTaskSchema = z.strictObject({
   assigneeId: assigneeId.optional(),
   dueDate: dueDate.optional(),
   labels: labels.optional(),
+  estimateHours: estimateHours.optional(),
+  acceptanceCriteria: acceptanceCriteria.optional(),
 });
 
 export const updateTaskSchema = z
@@ -110,6 +144,8 @@ export const updateTaskSchema = z
     assigneeId: assigneeId.optional(),
     dueDate: dueDate.optional(),
     labels: labels.optional(),
+    estimateHours: estimateHours.optional(),
+    acceptanceCriteria: acceptanceCriteria.optional(),
   })
   .refine((body) => Object.values(body).some((v) => v !== undefined), {
     message: "Provide at least one field to update",

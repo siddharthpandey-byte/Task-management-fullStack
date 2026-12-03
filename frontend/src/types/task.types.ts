@@ -36,6 +36,9 @@ export interface Task {
   // ISO string at UTC midnight
   dueDate: string | null;
   labels: string[];
+  // original estimate in hours; null = not estimated (absent on older API responses)
+  estimateHours?: number | null;
+  acceptanceCriteria?: string[];
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -71,6 +74,8 @@ export interface CreateTaskInput {
   // "YYYY-MM-DD"
   dueDate?: string | null;
   labels?: string[];
+  estimateHours?: number | null;
+  acceptanceCriteria?: string[];
 }
 
 export type UpdateTaskInput = Partial<CreateTaskInput>;

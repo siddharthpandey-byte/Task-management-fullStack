@@ -286,3 +286,29 @@
     position: static;
   }
 }
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.criteria {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.criterionRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.criterionRow > :first-child {
+  flex: 1;
+}

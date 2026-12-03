@@ -498,6 +498,38 @@
   }
 }
 
+/* ---------- team report ---------- */
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reportHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.reportHeader p {
+  margin: 0;
+}
+
+.reportTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.reportEmpty {
+  margin: 0;
+  padding: 16px 20px;
+  font-size: 13px;
+  color: var(--color-text-subtle);
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 1200px) {
   .grid {

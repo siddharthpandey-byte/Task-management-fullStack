@@ -60,7 +60,7 @@ async function assertLead(leadId: string) {
   }
 }
 
-async function assertActiveUsers(ids: string[]) {
+export async function assertActiveUsers(ids: string[], field = "memberIds") {
   if (ids.length === 0) return;
   const found = await UserModel.countDocuments({
     _id: { $in: ids },
@@ -68,7 +68,7 @@ async function assertActiveUsers(ids: string[]) {
   });
   if (found !== ids.length) {
     throw new ApiError(400, "Every member must be an active user", [
-      { field: "memberIds", message: "Every member must be an active user" },
+      { field, message: "Every member must be an active user" },
     ]);
   }
 }
@@ -117,7 +117,7 @@ export async function findVisibleProject(user: AuthUser, key: string) {
   return project;
 }
 
-async function findManageableProject(user: AuthUser, key: string) {
+export async function findManageableProject(user: AuthUser, key: string) {
   const project = await findVisibleProject(user, key);
   if (!canManage(user, project)) {
     throw new ApiError(
@@ -130,6 +130,23 @@ async function findManageableProject(user: AuthUser, key: string) {
 
 export const populate = (project: ProjectDocument) =>
   project.populate(POPULATE);
+
+// keep "assignee is a project member" true when people leave;
+// finished work keeps its assignee for the record
+export async function unassignOpenTasks(
+  projectId: Types.ObjectId,
+  userIds: string[]
+) {
+  if (userIds.length === 0) return;
+  await TaskModel.updateMany(
+    {
+      project: projectId,
+      assignee: { $in: userIds },
+      status: { $ne: TASK_STATUS.DONE },
+    },
+    { $set: { assignee: null } }
+  );
+}
 
 // --- mutations -------------------------------------------------------------
 
@@ -197,18 +214,7 @@ export async function updateProject(
 
   await project.save();
 
-  // keep "assignee is a project member" true when people leave;
-  // finished work keeps its assignee for the record
-  if (removed.length > 0) {
-    await TaskModel.updateMany(
-      {
-        project: project._id,
-        assignee: { $in: removed },
-        status: { $ne: TASK_STATUS.DONE },
-      },
-      { $set: { assignee: null } }
-    );
-  }
+  await unassignOpenTasks(project._id, removed);
   return populate(project);
 }
 

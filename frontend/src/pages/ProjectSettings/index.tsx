@@ -318,7 +318,11 @@ function DetailsForm({ project, readOnly, onSaved }: DetailsFormProps) {
               onBlur={field.onBlur}
               excludeIds={lead ? [lead.id] : []}
               error={errors.members?.message}
-              hint={readOnly ? undefined : "Members can see this project."}
+              hint={
+                readOnly
+                  ? undefined
+                  : "Members can see this project. Use the Team tab to review workload."
+              }
             />
           )}
         />

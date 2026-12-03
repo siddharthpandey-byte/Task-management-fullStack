@@ -32,3 +32,20 @@ export const loginLimiter = rateLimit({
 });
 export const signupLimiter = rateLimit(authLimiterOptions);
 export const passwordResetLimiter = rateLimit(authLimiterOptions);
+
+// AI generation costs money per call: a per-user budget (runs after authenticate,
+// so the key is the signed-in user rather than an IP shared by an office)
+export const aiLimiter = rateLimit({
+  windowMs: 15 * 60_000,
+  limit: env.AI_RATE_LIMIT_MAX,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  keyGenerator: (req) => `ai:${req.user?.id ?? "anonymous"}`,
+  handler: (_req, _res, next) =>
+    next(
+      new ApiError(
+        429,
+        "You've generated a lot of tasks in a short time. Please wait a few minutes and try again."
+      )
+    ),
+});

@@ -68,6 +68,13 @@
   --header-height: 56px;
   --sidebar-width: 248px;
 
+  /* charts: validated categorical pair (light) + single-series bar */
+  --chart-1: #0c66e4;
+  --chart-2: #22a06b;
+  --chart-neutral: #8590a2;
+  --chart-purple: #6e5dc6;
+  --chart-track: rgb(9 30 66 / 0.08);
+
   font-family:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Ubuntu, "Helvetica Neue",
     sans-serif;
@@ -132,6 +139,13 @@
 
     --color-brand-from: #1d7afc;
     --color-brand-to: #8f7ee7;
+
+    /* charts: dark steps validated against the dark surface */
+    --chart-1: #1d7afc;
+    --chart-2: #22a06b;
+    --chart-neutral: #738496;
+    --chart-purple: #8f7ee7;
+    --chart-track: rgb(166 197 226 / 0.12);
 
     --shadow: 0 0 0 1px rgb(188 214 240 / 0.12), 0 1px 1px rgb(3 4 4 / 0.5);
     --shadow-card: 0 0 0 1px rgb(188 214 240 / 0.04);

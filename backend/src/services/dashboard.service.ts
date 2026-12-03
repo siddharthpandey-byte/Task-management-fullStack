@@ -1,9 +1,5 @@
 import { Types } from "mongoose";
-import {
-  TASK_STATUS,
-  TASK_STATUS_VALUES,
-  type TaskStatus,
-} from "../constants.js";
+import { TASK_STATUS, TASK_STATUS_VALUES } from "../constants.js";
 import { TaskModel } from "../models/task.model.js";
 import type { AuthUser } from "../types/express.js";
 import {
@@ -11,6 +7,7 @@ import {
   TASK_POPULATE,
   visibleProjectIds,
 } from "./task.service.js";
+import { buildReport, projectProgress } from "./report.service.js";
 
 export const DASHBOARD_ASSIGNED_LIMIT = 10;
 export const DASHBOARD_BOARD_PREVIEW = 3;
@@ -31,7 +28,8 @@ export async function getDashboard(user: AuthUser) {
     overdue,
     doneThisWeek,
     assigned,
-    statusCounts,
+    report,
+    projects,
     previews,
   ] = await Promise.all([
     TaskModel.countDocuments({ ...mine, ...open }),
@@ -47,10 +45,9 @@ export async function getDashboard(user: AuthUser) {
       completedAt: { $gte: new Date(Date.now() - WEEK_MS) },
     }),
     assignedToMe(mine),
-    TaskModel.aggregate<{ _id: TaskStatus; count: number }>([
-      { $match: inScope },
-      { $group: { _id: "$status", count: { $sum: 1 } } },
-    ]),
+    // team-wide reporting across every project in scope
+    buildReport(inScope),
+    projectProgress(projectIds),
     // a few most recently touched cards per column
     Promise.all(
       TASK_STATUS_VALUES.map((status) =>
@@ -62,7 +59,9 @@ export async function getDashboard(user: AuthUser) {
     ),
   ]);
 
-  const countOf = new Map(statusCounts.map((row) => [row._id, row.count]));
+  const countOf = new Map(
+    report.statusCounts.map((row) => [row.status, row.count])
+  );
 
   return {
     stats: { assigned: assignedOpen, inProgress, overdue, doneThisWeek },
@@ -75,6 +74,7 @@ export async function getDashboard(user: AuthUser) {
         tasks: previews[i],
       })),
     },
+    report: { ...report, projects },
   };
 }
 

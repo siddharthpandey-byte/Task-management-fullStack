@@ -76,6 +76,21 @@ export const projectKeyParamSchema = z
   .toUpperCase()
   .regex(PROJECT_KEY_REGEX);
 
+// add a batch of people at once (the picker's max); duplicates collapse
+export const addMembersSchema = z.strictObject({
+  userIds: z
+    .array(objectId("Member"), { error: "Choose at least one person" })
+    .min(1, "Choose at least one person")
+    .max(
+      PROJECT_LIMITS.MEMBERS_ADD_MAX,
+      `Add at most ${PROJECT_LIMITS.MEMBERS_ADD_MAX} people at a time`
+    )
+    .transform((ids) => [...new Set(ids)]),
+});
+
+export const memberIdParamSchema = objectId("Member");
+
 export type CreateProjectInput = z.infer<typeof createProjectSchema>;
 export type UpdateProjectInput = z.infer<typeof updateProjectSchema>;
+export type AddMembersInput = z.infer<typeof addMembersSchema>;
 export type ListProjectsQuery = z.infer<typeof listProjectsQuerySchema>;

@@ -1,0 +1,108 @@
+.loading {
+  display: grid;
+  place-items: center;
+  padding: 48px 0;
+}
+
+.inlineLink {
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.meta {
+  font-size: 12px;
+  color: var(--color-text-subtle);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th {
+  padding: 8px 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-subtle);
+  text-align: left;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table td {
+  padding: 8px 20px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background: var(--color-hover);
+}
+
+.person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 500;
+}
+
+.you,
+.muted {
+  color: var(--color-text-subtle);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.table th.num {
+  text-align: right;
+}
+
+.link {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.actions {
+  width: 48px;
+  text-align: right;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-subtle);
+}
+
+@media (max-width: 720px) {
+  .hideSm {
+    display: none;
+  }
+
+  .table th,
+  .table td {
+    padding: 8px 12px;
+  }
+}

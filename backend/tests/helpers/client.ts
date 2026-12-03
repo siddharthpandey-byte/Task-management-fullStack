@@ -17,6 +17,8 @@ export function createClient() {
     get: (path: string) => agent.get(url(path)).set("X-Forwarded-For", ip),
     post: (path: string, body?: object) =>
       agent.post(url(path)).set("X-Forwarded-For", ip).send(body),
+    put: (path: string, body?: object) =>
+      agent.put(url(path)).set("X-Forwarded-For", ip).send(body),
     patch: (path: string, body?: object) =>
       agent.patch(url(path)).set("X-Forwarded-For", ip).send(body),
     del: (path: string) => agent.delete(url(path)).set("X-Forwarded-For", ip),

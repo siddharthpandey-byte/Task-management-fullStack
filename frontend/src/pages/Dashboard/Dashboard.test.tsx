@@ -54,6 +54,36 @@ const DATA: DashboardData = {
       { status: "done", count: 5, tasks: [] },
     ],
   },
+  report: {
+    totals: { total: 15, open: 10, done: 5, overdue: 1, progress: 33 },
+    statusCounts: [
+      { status: "todo", count: 7 },
+      { status: "in_progress", count: 3 },
+      { status: "in_review", count: 0 },
+      { status: "done", count: 5 },
+    ],
+    priorityCounts: [
+      { priority: "highest", count: 2 },
+      { priority: "high", count: 3 },
+      { priority: "medium", count: 5 },
+      { priority: "low", count: 0 },
+      { priority: "lowest", count: 0 },
+    ],
+    overdue: {
+      tasks: [
+        makeTask({ id: "t9", key: "WEB-9", title: "Fix overdue bug", dueDate: "2026-01-01" }),
+      ],
+      total: 1,
+    },
+    trend: Array.from({ length: 14 }, (_, i) => ({
+      date: `2026-01-${String(i + 1).padStart(2, "0")}`,
+      created: i % 3,
+      completed: i % 2,
+    })),
+    projects: [
+      { key: "WEB", name: "Website", total: 15, done: 5, open: 10, overdue: 1, progress: 33 },
+    ],
+  },
 };
 
 const routes = [
@@ -87,6 +117,37 @@ describe("DashboardPage", () => {
     expect(within(board).getByText("+6 more")).toHaveAttribute("href", "/tasks?status=todo");
     expect(within(board).getByText("In Review")).toBeInTheDocument();
     expect(screen.getByText("2 active projects")).toBeInTheDocument();
+  });
+
+  it("reports status, priority, trend, project progress and overdue work", async () => {
+    vi.mocked(dashboardService.get).mockResolvedValue(DATA);
+    renderRoutes(routes, "/dashboard", auth());
+
+    const report = await screen.findByRole("region", { name: "Across your projects" });
+    expect(within(report).getByText("15 tasks · 10 open · 33% done")).toBeInTheDocument();
+
+    // charts carry a table fallback for assistive tech
+    const statusTable = within(report).getByRole("table", { name: "Tasks by status" });
+    const todoRow = within(statusTable).getByRole("row", { name: /To Do/ });
+    expect(within(todoRow).getByText("7")).toBeInTheDocument();
+    expect(within(todoRow).getByRole("link", { name: "To Do" })).toHaveAttribute(
+      "href",
+      "/tasks?status=todo"
+    );
+    expect(
+      within(report).getByRole("table", { name: "Tasks created and completed per day" })
+    ).toBeInTheDocument();
+
+    const progress = within(report).getByRole("progressbar", {
+      name: "Website: 5 of 15 tasks done",
+    });
+    expect(progress).toHaveAttribute("aria-valuenow", "33");
+
+    const overdue = within(report).getByRole("list", { name: /Overdue tasks/ });
+    expect(within(overdue).getByText("Fix overdue bug").closest("a")).toHaveAttribute(
+      "href",
+      "/browse/WEB-9"
+    );
   });
 
   it("shows the empty state when nothing is assigned", async () => {
