@@ -22,7 +22,7 @@ import {
   ROUTES,
 } from "../../constants/route.constant";
 import { useAuth } from "../../hooks/useAuth";
-import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useUrlSearch } from "../../hooks/useUrlSearch";
 import { useProjects } from "../../hooks/useProjects";
 import type { Project, ProjectSort, ProjectStatusFilter } from "../../types/project.types";
 import { canManageProject, formatDate } from "../../utils/project.helper";
@@ -46,8 +46,13 @@ export default function ProjectsPage() {
   const [params, setParams] = useSearchParams();
   const query = readListParams(params);
 
-  const [searchInput, setSearchInput] = useState(query.search);
-  const debouncedSearch = useDebouncedValue(searchInput.trim(), 300);
+  const {
+    input: searchInput,
+    setInput: setSearchInput,
+    clear: clearSearch,
+  } = useUrlSearch(query.search, (q) =>
+    setParams((current) => writeListParams(current, { q, page: 1 }), { replace: true })
+  );
   // ?create=1 (e.g. the dashboard's "New project") opens the create modal
   const canCreate = user?.role === ROLES.ADMIN || user?.role === ROLES.MANAGER;
   const [creating, setCreatingState] = useState(() => canCreate && params.get("create") === "1");
@@ -71,15 +76,6 @@ export default function ProjectsPage() {
 
   const update = (changes: Parameters<typeof writeListParams>[1]) =>
     setParams((current) => writeListParams(current, changes), { replace: true });
-
-  // debounced search → URL (resets to page 1)
-  useEffect(() => {
-    if (debouncedSearch !== query.search) {
-      setParams((current) => writeListParams(current, { q: debouncedSearch, page: 1 }), {
-        replace: true,
-      });
-    }
-  }, [debouncedSearch, query.search, setParams]);
 
   // e.g. last item on the last page was archived → step back to a page that exists
   const totalPages = data?.pagination.totalPages ?? 0;
@@ -237,7 +233,7 @@ export default function ProjectsPage() {
             canCreate={canCreate}
             onCreate={() => setCreating(true)}
             onClear={() => {
-              setSearchInput("");
+              clearSearch();
               update({ q: "", page: 1 });
             }}
           />

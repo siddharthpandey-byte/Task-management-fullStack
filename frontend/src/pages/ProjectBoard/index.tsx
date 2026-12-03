@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { Board } from "../../components/board/Board";
 import { ProjectPageShell } from "../../components/projects/ProjectPageShell";
@@ -13,7 +13,7 @@ import {
 import { Alert } from "../../components/ui/Alert";
 import { Spinner } from "../../components/ui/Spinner";
 import { taskPath } from "../../constants/route.constant";
-import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useUrlSearch } from "../../hooks/useUrlSearch";
 import { useBoard } from "../../hooks/useTasks";
 import type { ProjectDetail } from "../../types/project.types";
 import { forgetBoard, rememberBoard } from "../../utils/lastBoard";
@@ -58,8 +58,13 @@ function ProjectBoardView({ project, canWork, creating, onCreatingChange }: Proj
   const [params, setParams] = useSearchParams();
   // status, sort and page belong to the list; the board ignores them
   const query = { ...readTaskParams(params), status: [] };
-  const [searchInput, setSearchInput] = useState(query.search);
-  const debouncedSearch = useDebouncedValue(searchInput.trim(), 300);
+  const {
+    input: searchInput,
+    setInput: setSearchInput,
+    clear: clearSearch,
+  } = useUrlSearch(query.search, (q) =>
+    setParams((current) => writeTaskParams(current, { q }), { replace: true })
+  );
   const [created, setCreated] = useState<string | null>(null);
 
   const { search, priority, type, assignee, due } = query;
@@ -76,14 +81,8 @@ function ProjectBoardView({ project, canWork, creating, onCreatingChange }: Proj
       replace: true,
     });
 
-  useEffect(() => {
-    if (debouncedSearch !== query.search) {
-      setParams((current) => writeTaskParams(current, { q: debouncedSearch }), { replace: true });
-    }
-  }, [debouncedSearch, query.search, setParams]);
-
   const clearFilters = () => {
-    setSearchInput("");
+    clearSearch();
     update({ ...CLEARED_FILTERS, project: undefined, status: undefined });
   };
 

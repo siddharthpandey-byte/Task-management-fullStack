@@ -9,10 +9,7 @@ export const validate =
     const result = schema.safeParse(req.body ?? {});
 
     if (!result.success) {
-      const errors = result.error.issues.map((issue) => ({
-        field: issue.path.join("."),
-        message: issue.message,
-      }));
+      const errors = toFieldErrors(result.error.issues);
       return next(
         new ApiError(400, errors[0]?.message ?? "Validation failed", errors)
       );
@@ -21,3 +18,29 @@ export const validate =
     req.body = result.data;
     next();
   };
+
+const toFieldErrors = (issues: z.core.$ZodIssue[]) =>
+  issues.map((issue) => ({
+    field: issue.path.join("."),
+    message: issue.message,
+  }));
+
+// parse req.query (or any input) against a zod schema; a failure is a 400 that
+// names each bad parameter, in the same shape as validate()
+export function parseQuery<T extends z.ZodType>(
+  schema: T,
+  query: unknown
+): z.output<T> {
+  const result = schema.safeParse(query ?? {});
+  if (!result.success) {
+    const errors = toFieldErrors(result.error.issues);
+    throw new ApiError(
+      400,
+      errors[0]
+        ? `Invalid query parameter "${errors[0].field}": ${errors[0].message}`
+        : "Invalid query parameters",
+      errors
+    );
+  }
+  return result.data;
+}

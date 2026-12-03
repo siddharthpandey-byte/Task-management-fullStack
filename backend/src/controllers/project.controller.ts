@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import * as projectService from "../services/project.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { parseQuery } from "../middlewares/validate.js";
 import {
   listProjectsQuerySchema,
   projectKeyParamSchema,
@@ -15,9 +16,8 @@ function getKey(req: Request): string {
 }
 
 export async function listProjects(req: Request, res: Response) {
-  const parsed = listProjectsQuerySchema.safeParse(req.query);
-  if (!parsed.success) throw new ApiError(400, "Invalid query parameters");
-  const result = await projectService.listProjects(req.user!, parsed.data);
+  const query = parseQuery(listProjectsQuerySchema, req.query);
+  const result = await projectService.listProjects(req.user!, query);
   res.status(200).json(new ApiResponse(200, result));
 }
 

@@ -2,11 +2,15 @@ import path from "node:path";
 import dotenv from "dotenv";
 import { z } from "zod";
 
-// Loads backend/.env; resolves the same from src/config and dist/config
-dotenv.config({
-  path: path.resolve(import.meta.dirname, "../../.env"),
-  quiet: true,
-});
+// Loads backend/.env; resolves the same from src/config and dist/config.
+// Skipped under Vitest so a developer's local .env (e.g. a real AI key) never
+// leaks into the suite: tests get their environment from vitest.config.ts only.
+if (!process.env.VITEST) {
+  dotenv.config({
+    path: path.resolve(import.meta.dirname, "../../.env"),
+    quiet: true,
+  });
+}
 
 const envSchema = z
   .object({
@@ -32,6 +36,10 @@ const envSchema = z
       .default(15 * 60_000),
     RATE_LIMIT_MAX: z.coerce.number().int().positive().default(300),
     AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
+    // number of reverse proxies in front of the app (Express "trust proxy").
+    // 0 when the app is exposed directly: X-Forwarded-For is then ignored, so
+    // clients can't spoof their IP to dodge the rate limits
+    TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(1),
 
     // auth
     JWT_ACCESS_SECRET: z

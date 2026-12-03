@@ -353,6 +353,34 @@ describe("password reset", () => {
     expect(res.status).toBe(400);
     mail.spy.mockRestore();
   });
+
+  it("lets a reset link be used only once, even by concurrent requests", async () => {
+    await signupClient();
+    const mail = captureResetToken();
+    await createClient().post("/auth/forgot-password", {
+      email: VALID_USER.email,
+    });
+    const token = mail.token();
+
+    const results = await Promise.all(
+      ["RaceWinner123", "RaceLoser1234", "RaceLoser5678"].map((password) =>
+        createClient().post("/auth/reset-password", { token, password })
+      )
+    );
+    const statuses = results.map((r) => r.status).sort();
+    expect(statuses).toEqual([200, 400, 400]);
+
+    // the stored password is the one from the single winning request
+    const winner = ["RaceWinner123", "RaceLoser1234", "RaceLoser5678"][
+      results.findIndex((r) => r.status === 200)
+    ];
+    const login = await createClient().post("/auth/login", {
+      email: VALID_USER.email,
+      password: winner,
+    });
+    expect(login.status).toBe(200);
+    mail.spy.mockRestore();
+  });
 });
 
 describe("CSRF origin check", () => {

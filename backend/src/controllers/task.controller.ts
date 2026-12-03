@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import * as taskService from "../services/task.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { parseQuery } from "../middlewares/validate.js";
 import { projectKeyParamSchema } from "../validators/project.validator.js";
 import {
   boardQuerySchema,
@@ -23,9 +24,8 @@ function getProjectKey(req: Request): string {
 }
 
 function parseListQuery(req: Request) {
-  const parsed = listTasksQuerySchema.safeParse(req.query);
-  if (!parsed.success) throw new ApiError(400, "Invalid query parameters");
-  return parsed.data;
+  const query = parseQuery(listTasksQuerySchema, req.query);
+  return query;
 }
 
 // GET /tasks — across every project the user can see
@@ -76,12 +76,11 @@ export async function deleteTask(req: Request, res: Response) {
 
 // GET /projects/:key/board
 export async function getBoard(req: Request, res: Response) {
-  const parsed = boardQuerySchema.safeParse(req.query);
-  if (!parsed.success) throw new ApiError(400, "Invalid query parameters");
+  const query = parseQuery(boardQuerySchema, req.query);
   const board = await taskService.getBoard(
     req.user!,
     getProjectKey(req),
-    parsed.data
+    query
   );
   // the board is live data; never serve it from a cache
   res.set("Cache-Control", "no-store");

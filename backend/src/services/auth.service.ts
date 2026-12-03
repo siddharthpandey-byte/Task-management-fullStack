@@ -187,19 +187,29 @@ export async function resetPassword(
   token: string,
   newPassword: string
 ): Promise<void> {
-  const user = await UserModel.findOne({
+  const validToken = {
     passwordResetTokenHash: sha256(token),
     passwordResetExpires: { $gt: new Date() },
     isActive: true,
-  });
-  if (!user)
-    throw new ApiError(400, "This reset link is invalid or has expired");
+  };
+  const invalid = () =>
+    new ApiError(400, "This reset link is invalid or has expired");
 
-  user.password = await hashPassword(newPassword);
-  user.passwordChangedAt = new Date();
-  user.passwordResetTokenHash = undefined;
-  user.passwordResetExpires = undefined;
-  await user.save();
+  // cheap lookup first, so a bogus token never costs a password hash
+  if (!(await UserModel.exists(validToken))) throw invalid();
+
+  // then claim the token and write the password in one atomic update, so a
+  // reset link can only ever be used once, even under concurrency
+  const password = await hashPassword(newPassword);
+  const user = await UserModel.findOneAndUpdate(
+    validToken,
+    {
+      $set: { password, passwordChangedAt: new Date() },
+      $unset: { passwordResetTokenHash: 1, passwordResetExpires: 1 },
+    },
+    { returnDocument: "after" }
+  );
+  if (!user) throw invalid();
 
   // every existing login is signed out; access tokens are rejected via passwordChangedAt
   await revokeAllSessions(user._id);

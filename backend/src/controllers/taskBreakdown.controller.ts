@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import * as breakdownService from "../services/taskBreakdown.service.js";
-import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { parseQuery } from "../middlewares/validate.js";
 import { listBreakdownsQuerySchema } from "../validators/taskBreakdown.validator.js";
 
 const breakdownId = (req: Request) => String(req.params.id);
@@ -26,9 +26,8 @@ export async function createBreakdown(req: Request, res: Response) {
 
 // GET /task-breakdowns
 export async function listBreakdowns(req: Request, res: Response) {
-  const parsed = listBreakdownsQuerySchema.safeParse(req.query);
-  if (!parsed.success) throw new ApiError(400, "Invalid query parameters");
-  const result = await breakdownService.listBreakdowns(req.user!, parsed.data);
+  const query = parseQuery(listBreakdownsQuerySchema, req.query);
+  const result = await breakdownService.listBreakdowns(req.user!, query);
   res.status(200).json(new ApiResponse(200, result));
 }
 

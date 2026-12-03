@@ -114,8 +114,20 @@ export default function TaskDetailPage() {
 
 function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => void }) {
   const navigate = useNavigate();
-  const { data: project } = useProject(task.project.key);
-  const [saving, setSaving] = useState(false);
+  const {
+    data: project,
+    error: projectError,
+    reload: reloadProject,
+  } = useProject(task.project.key);
+  // inline saves run one at a time, in the order they were made: each PATCH
+  // starts after the previous one settles, so the last response always
+  // reflects every change and no error is lost
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const [pendingSaves, setPendingSaves] = useState(0);
+  const saving = pendingSaves > 0;
+  // bumped when a save fails so the date and estimate fields reset to the
+  // saved value instead of keeping what the server rejected
+  const [resetNonce, setResetNonce] = useState(0);
   const [saveError, setSaveError] = useState("");
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -129,22 +141,27 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
   const archived = task.project.status === "archived";
 
   // every inline field PATCHes just itself; the server response replaces local state
-  const save = async (input: UpdateTaskInput) => {
-    setSaving(true);
+  const save = (input: UpdateTaskInput): Promise<boolean> => {
+    setPendingSaves((n) => n + 1);
     setSaveError("");
-    try {
-      onChange(await taskService.update(task.key, input));
-      const field = Object.keys(input)[0] as keyof UpdateTaskInput | undefined;
-      clearTimeout(flashTimer.current);
-      setSavedField(field ?? null);
-      flashTimer.current = setTimeout(() => setSavedField(null), SAVED_FLASH_MS);
-      return true;
-    } catch (err) {
-      setSaveError(getErrorMessage(err));
-      return false;
-    } finally {
-      setSaving(false);
-    }
+    const run = saveQueue.current.then(async () => {
+      try {
+        onChange(await taskService.update(task.key, input));
+        const field = Object.keys(input)[0] as keyof UpdateTaskInput | undefined;
+        clearTimeout(flashTimer.current);
+        setSavedField(field ?? null);
+        flashTimer.current = setTimeout(() => setSavedField(null), SAVED_FLASH_MS);
+        return true;
+      } catch (err) {
+        setSaveError(getErrorMessage(err));
+        setResetNonce((n) => n + 1);
+        return false;
+      } finally {
+        setPendingSaves((n) => n - 1);
+      }
+    });
+    saveQueue.current = run;
+    return run;
   };
 
   const menu: ActionMenuItem[] = [];
@@ -179,7 +196,12 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
           </ol>
         </nav>
         <div className={flash("title")}>
-          <InlineTitle task={task} canEdit={canEdit} onSave={(title) => save({ title })} />
+          <InlineTitle
+            task={task}
+            canEdit={canEdit}
+            saving={saving}
+            onSave={(title) => save({ title })}
+          />
         </div>
         <div className={styles.heroMeta}>
           <StatusLozenge status={task.status} />
@@ -202,6 +224,7 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
             <InlineDescription
               task={task}
               canEdit={canEdit}
+              saving={saving}
               onSave={(description) => save({ description })}
             />
           </div>
@@ -209,6 +232,7 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
             <InlineCriteria
               task={task}
               canEdit={canEdit}
+              saving={saving}
               onSave={(acceptanceCriteria) => save({ acceptanceCriteria })}
             />
           </div>
@@ -240,13 +264,22 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
 
             <DetailRow label="Assignee" flash={flash("assigneeId")}>
               {canEdit ? (
-                <UserPicker
-                  label="Assignee"
-                  value={task.assignee ? [task.assignee] : []}
-                  candidates={project?.members ?? []}
-                  placeholder="Unassigned"
-                  onChange={(people) => save({ assigneeId: people[0]?.id ?? null })}
-                />
+                <>
+                  <UserPicker
+                    label="Assignee"
+                    value={task.assignee ? [task.assignee] : []}
+                    candidates={project?.members ?? []}
+                    placeholder="Unassigned"
+                    disabled={saving}
+                    error={projectError ? "Couldn't load the project's people" : undefined}
+                    onChange={(people) => save({ assigneeId: people[0]?.id ?? null })}
+                  />
+                  {projectError && (
+                    <button type="button" className={styles.inlineLink} onClick={reloadProject}>
+                      Try again
+                    </button>
+                  )}
+                </>
               ) : (
                 <PersonValue person={task.assignee} empty="Unassigned" />
               )}
@@ -291,7 +324,7 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
             <DetailRow label="Due date" flash={flash("dueDate")}>
               {canEdit ? (
                 <DueDateField
-                  key={task.dueDate ?? "none"}
+                  key={`${task.dueDate ?? "none"}:${resetNonce}`}
                   task={task}
                   disabled={saving}
                   onSave={(dueDate) => save({ dueDate })}
@@ -304,7 +337,7 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
             <DetailRow label="Estimate" flash={flash("estimateHours")}>
               {canEdit ? (
                 <EstimateField
-                  key={task.estimateHours ?? "none"}
+                  key={`${task.estimateHours ?? "none"}:${resetNonce}`}
                   task={task}
                   disabled={saving}
                   onSave={(estimateHours) => save({ estimateHours })}
@@ -321,6 +354,7 @@ function TaskView({ task, onChange }: { task: Task; onChange: (task: Task) => vo
                 <LabelInput
                   label="Labels"
                   value={task.labels}
+                  disabled={saving}
                   onChange={(labels) => save({ labels })}
                 />
               ) : task.labels.length > 0 ? (
@@ -460,10 +494,12 @@ function DueDateField({
 function InlineTitle({
   task,
   canEdit,
+  saving,
   onSave,
 }: {
   task: Task;
   canEdit: boolean;
+  saving: boolean;
   onSave: (title: string) => Promise<boolean>;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -512,7 +548,7 @@ function InlineTitle({
         }}
       />
       <div className={styles.inlineActions}>
-        <Button type="submit" size="sm">
+        <Button type="submit" size="sm" loading={saving}>
           Save
         </Button>
         <Button variant="ghost" size="sm" onClick={() => setDraft(null)}>
@@ -526,10 +562,12 @@ function InlineTitle({
 function InlineDescription({
   task,
   canEdit,
+  saving,
   onSave,
 }: {
   task: Task;
   canEdit: boolean;
+  saving: boolean;
   onSave: (description: string) => Promise<boolean>;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -571,8 +609,9 @@ function InlineDescription({
         className={styles.inlineForm}
         onSubmit={async (event) => {
           event.preventDefault();
-          if (draft.trim() === task.description) return setDraft(null);
-          if (await onSave(draft)) setDraft(null);
+          const value = draft.trim();
+          if (value === task.description) return setDraft(null);
+          if (await onSave(value)) setDraft(null);
         }}
       >
         <TextArea
@@ -588,7 +627,7 @@ function InlineDescription({
           }}
         />
         <div className={styles.inlineActions}>
-          <Button type="submit" size="sm">
+          <Button type="submit" size="sm" loading={saving}>
             Save
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setDraft(null)}>
@@ -652,17 +691,28 @@ function EstimateField({
   );
 }
 
+interface CriterionDraft {
+  id: string;
+  text: string;
+}
+let criterionSeq = 0;
+const toDraft = (text: string): CriterionDraft => ({ id: `c${++criterionSeq}`, text });
+
 function InlineCriteria({
   task,
   canEdit,
+  saving,
   onSave,
 }: {
   task: Task;
   canEdit: boolean;
+  saving: boolean;
   onSave: (criteria: string[]) => Promise<boolean>;
 }) {
   const criteria = task.acceptanceCriteria ?? [];
-  const [draft, setDraft] = useState<string[] | null>(null);
+  // each row keeps a stable id so removing one never shifts focus or input
+  // state onto its neighbour
+  const [draft, setDraft] = useState<CriterionDraft[] | null>(null);
 
   if (draft === null) {
     if (!canEdit && criteria.length === 0) return null;
@@ -680,7 +730,7 @@ function InlineCriteria({
             <button
               type="button"
               className={styles.inlineLink}
-              onClick={() => setDraft(criteria.length ? [...criteria] : [""])}
+              onClick={() => setDraft((criteria.length ? criteria : [""]).map(toDraft))}
             >
               {criteria.length ? "Edit" : "Add"}
             </button>
@@ -711,21 +761,25 @@ function InlineCriteria({
         aria-label="Edit acceptance criteria"
         onSubmit={async (event) => {
           event.preventDefault();
-          const next = draft.map((item) => item.trim()).filter(Boolean);
+          const next = draft.map((item) => item.text.trim()).filter(Boolean);
           if (await onSave(next)) setDraft(null);
         }}
       >
         <h2 className={styles.sectionTitle}>Acceptance criteria</h2>
         {draft.map((item, i) => (
-          <div key={i} className={styles.criterionRow}>
+          <div key={item.id} className={styles.criterionRow}>
             <TextField
               label={`Criterion ${i + 1}`}
               className={styles.hiddenLabel}
-              value={item}
+              value={item.text}
               autoFocus={i === draft.length - 1}
               maxLength={ESTIMATE_LIMITS.CRITERION_MAX}
               onChange={(event) =>
-                setDraft(draft.map((value, j) => (j === i ? event.target.value : value)))
+                setDraft(
+                  draft.map((row) =>
+                    row.id === item.id ? { ...row, text: event.target.value } : row
+                  )
+                )
               }
             />
             <Button
@@ -733,7 +787,7 @@ function InlineCriteria({
               size="sm"
               iconOnly
               aria-label={`Remove criterion ${i + 1}`}
-              onClick={() => setDraft(draft.filter((_, j) => j !== i))}
+              onClick={() => setDraft(draft.filter((row) => row.id !== item.id))}
             >
               <Icon name="x" size={16} />
             </Button>
@@ -743,13 +797,13 @@ function InlineCriteria({
           <button
             type="button"
             className={styles.inlineLink}
-            onClick={() => setDraft([...draft, ""])}
+            onClick={() => setDraft([...draft, toDraft("")])}
           >
             + Add criterion
           </button>
         )}
         <div className={styles.inlineActions}>
-          <Button type="submit" size="sm">
+          <Button type="submit" size="sm" loading={saving}>
             Save
           </Button>
           <Button variant="ghost" size="sm" onClick={() => setDraft(null)}>

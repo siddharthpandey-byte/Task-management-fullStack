@@ -13,8 +13,9 @@ import { errorHandler } from "./middlewares/errorHandler.js";
 
 const app = express();
 
-// trust the first proxy so req.ip is the real client ip (needed for rate limiting behind a proxy)
-app.set("trust proxy", 1);
+// trust exactly TRUST_PROXY hops so req.ip is the real client ip behind a proxy
+// (needed for rate limiting); never "true", which would trust a spoofed header
+app.set("trust proxy", env.TRUST_PROXY);
 app.disable("x-powered-by");
 
 app.use(helmet());

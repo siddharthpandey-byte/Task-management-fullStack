@@ -26,7 +26,8 @@ export function errorHandler(
     message = errors[0]?.message ?? "Validation failed";
   } else if (err instanceof mongoose.Error.CastError) {
     statusCode = 400;
-    message = `Invalid ${err.path}: ${err.value}`;
+    // never echo the raw value back: it is user input
+    message = `Invalid ${err.path}`;
   } else if (
     err &&
     typeof err === "object" &&

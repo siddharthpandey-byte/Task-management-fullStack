@@ -4,7 +4,7 @@ import { getErrorMessage } from "../../api/api.helper";
 import { taskService } from "../../api/services/task.service";
 import { TASK_STATUS_LABELS } from "../../constants/task.constant";
 import { taskPath } from "../../constants/route.constant";
-import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useUrlSearch } from "../../hooks/useUrlSearch";
 import { useTasks } from "../../hooks/useTasks";
 import type { Task, TaskSort, TaskStatus } from "../../types/task.types";
 import { Alert } from "../ui/Alert";
@@ -51,8 +51,13 @@ export function TaskList({
   const query = readTaskParams(params);
   const global = !projectKey;
 
-  const [searchInput, setSearchInput] = useState(query.search);
-  const debouncedSearch = useDebouncedValue(searchInput.trim(), 300);
+  const {
+    input: searchInput,
+    setInput: setSearchInput,
+    clear: clearSearch,
+  } = useUrlSearch(query.search, (q) =>
+    setParams((current) => writeTaskParams(current, { q, page: 1 }), { replace: true })
+  );
   const [editing, setEditing] = useState<Task | null>(null);
   const [deleting, setDeleting] = useState<Task | null>(null);
   const [notice, setNotice] = useState<Notice>(null);
@@ -65,15 +70,6 @@ export function TaskList({
 
   const update = (changes: Parameters<typeof writeTaskParams>[1]) =>
     setParams((current) => writeTaskParams(current, changes), { replace: true });
-
-  // debounced search → URL (resets to page 1)
-  useEffect(() => {
-    if (debouncedSearch !== query.search) {
-      setParams((current) => writeTaskParams(current, { q: debouncedSearch, page: 1 }), {
-        replace: true,
-      });
-    }
-  }, [debouncedSearch, query.search, setParams]);
 
   // e.g. last task on the last page was deleted → step back to a page that exists
   const totalPages = data?.pagination.totalPages ?? 0;
@@ -115,7 +111,7 @@ export function TaskList({
   };
 
   const clearFilters = () => {
-    setSearchInput("");
+    clearSearch();
     update(global ? CLEARED_FILTERS : { ...CLEARED_FILTERS, project: undefined });
   };
 

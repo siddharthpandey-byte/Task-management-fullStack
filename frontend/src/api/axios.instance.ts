@@ -61,6 +61,16 @@ axiosInstance.interceptors.response.use(
       return axiosInstance(config);
     }
 
+    // refresh worked but the retried request was still refused: the session is
+    // unusable (e.g. deactivated meanwhile), so sign out instead of looping
+    if (
+      axiosError.response?.status === HTTP_STATUS.UNAUTHORIZED &&
+      config?._retried &&
+      !SKIP_REFRESH.has(config.url ?? "")
+    ) {
+      emitSessionExpired();
+    }
+
     throw toHttpError(error);
   }
 );

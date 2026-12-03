@@ -1,25 +1,14 @@
 import type { Request, Response } from "express";
-import { isValidObjectId } from "mongoose";
 import { UserModel } from "../models/user.model.js";
-import { revokeAllSessions } from "../services/auth.service.js";
-import { ApiError } from "../utils/ApiError.js";
+import * as userService from "../services/user.service.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { parseQuery } from "../middlewares/validate.js";
 import { escapeRegex } from "../utils/regex.js";
 import { listUsersQuerySchema } from "../validators/user.validator.js";
 
-function getTargetId(req: Request): string {
-  const id = String(req.params.id);
-  if (!isValidObjectId(id)) throw new ApiError(400, "Invalid user id");
-  if (id === req.user!.id) {
-    throw new ApiError(400, "You can't change your own role or status");
-  }
-  return id;
-}
-
 export async function listUsers(req: Request, res: Response) {
-  const parsed = listUsersQuerySchema.safeParse(req.query);
-  if (!parsed.success) throw new ApiError(400, "Invalid query parameters");
-  const { page, limit, search, isActive } = parsed.data;
+  const query = parseQuery(listUsersQuerySchema, req.query);
+  const { page, limit, search, isActive } = query;
 
   const filter: Record<string, unknown> = {};
   if (search) {
@@ -47,23 +36,20 @@ export async function listUsers(req: Request, res: Response) {
 }
 
 export async function updateUserRole(req: Request, res: Response) {
-  const user = await UserModel.findByIdAndUpdate(
-    getTargetId(req),
-    { role: req.body.role },
-    { returnDocument: "after", runValidators: true }
+  const user = await userService.updateUserRole(
+    req.user!,
+    String(req.params.id),
+    req.body.role
   );
-  if (!user) throw new ApiError(404, "User not found");
   res.status(200).json(new ApiResponse(200, { user }, "Role updated"));
 }
 
 export async function updateUserStatus(req: Request, res: Response) {
-  const user = await UserModel.findByIdAndUpdate(
-    getTargetId(req),
-    { isActive: req.body.isActive },
-    { returnDocument: "after", runValidators: true }
+  const user = await userService.updateUserStatus(
+    req.user!,
+    String(req.params.id),
+    req.body.isActive
   );
-  if (!user) throw new ApiError(404, "User not found");
-  if (!user.isActive) await revokeAllSessions(user._id);
   res
     .status(200)
     .json(

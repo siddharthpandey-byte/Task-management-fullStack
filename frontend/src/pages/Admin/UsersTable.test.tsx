@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { HttpError } from "../../api/api.helper";
 import { userService } from "../../api/services/user.service";
 import { makeAuth, makeUser, renderRoutes } from "../../test/auth.test-utils";
 import type { User } from "../../types/auth.types";
@@ -63,6 +64,30 @@ describe("UsersTable", () => {
 
     await waitFor(() => expect(userService.updateStatus).toHaveBeenCalledWith("u2", false));
     expect(await screen.findByRole("button", { name: "Reactivate" })).toBeInTheDocument();
+  });
+
+  it("explains why a project lead can't be demoted, and changes nothing", async () => {
+    const lead = makeUser({ id: "u3", name: "Alan Turing", role: "manager" });
+    vi.mocked(userService.list).mockResolvedValue(page([admin, lead]));
+    vi.mocked(userService.updateRole).mockRejectedValue(
+      new HttpError(
+        409,
+        "Alan Turing leads project WEB. Assign a new lead before making them a member."
+      )
+    );
+    renderRoutes(routes, "/admin", makeAuth({ user: admin }));
+
+    fireEvent.change(await screen.findByLabelText("Role for Alan Turing"), {
+      target: { value: "member" },
+    });
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Change role" }));
+
+    // the dialog stays open with the server's reason
+    expect(
+      await within(dialog).findByText(/assign a new lead before making them a member/i)
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Role for Alan Turing")).toHaveValue("manager");
   });
 
   it("filters by status and search", async () => {
