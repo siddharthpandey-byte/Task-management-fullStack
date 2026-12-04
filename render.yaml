@@ -1,0 +1,43 @@
+# Render Blueprint for the backend API.
+# The frontend is deployed separately on Vercel (see frontend/vercel.json), which
+# proxies /api/* here so the browser only ever talks to one origin.
+services:
+  - type: web
+    name: taskflow-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    # devDependencies (typescript) are needed to compile, NODE_ENV=production would skip them
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # browser -> Vercel edge -> Render proxy -> app
+      - key: TRUST_PROXY
+        value: "2"
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      # set these in the Render dashboard (sync: false = prompted on first deploy, never committed)
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN # e.g. https://taskflow.vercel.app
+        sync: false
+      - key: APP_URL # same as CORS_ORIGIN
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: GEMINI_API_KEY # optional: leave empty to disable the AI features
+        sync: false
