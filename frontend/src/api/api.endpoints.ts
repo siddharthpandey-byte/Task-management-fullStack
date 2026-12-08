@@ -1,7 +1,9 @@
 // Relative to ENV.API_BASE_URL (/api/v1)
 export const API_ENDPOINTS = {
   SYSTEM: {
-    INFO: "/",
+    // "" requests the base URL itself (/api/v1). "/" would add a trailing slash,
+    // which Vercel's /api/:path* rewrite does not match.
+    INFO: "",
     HEALTH: "/health",
   },
   AUTH: {
